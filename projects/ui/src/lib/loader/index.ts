@@ -1,2 +1,2 @@
 export { StLoader } from './st-loader.directive';
-export { StLoaderSpinner } from './st-loader-spinner.component';
+export { type StLoaderSize, StLoaderSpinner } from './st-loader-spinner.component';
