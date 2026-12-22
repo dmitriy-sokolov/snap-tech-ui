@@ -1,0 +1,20 @@
+<!-- Backdrop click is a mouse shortcut only; the keyboard path (Esc) is native to <dialog>. -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<dialog
+  #dialog
+  class="st-dialog"
+  [attr.aria-label]="title()"
+  (close)="closed.emit()"
+  (click)="onDialogClick($event)"
+>
+  <st-panel [title]="title()">
+    <div class="st-dialog__content">
+      <div class="st-dialog__body">
+        <ng-content />
+      </div>
+      <div class="st-dialog__actions">
+        <ng-content select="[stDialogActions]" />
+      </div>
+    </div>
+  </st-panel>
+</dialog>

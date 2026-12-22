@@ -1,0 +1,10 @@
+<button
+  type="button"
+  class="inline-flex size-5 items-center justify-center rounded-st-full text-st-text-tertiary outline-none hover:text-st-text-primary focus-visible:ring-2 focus-visible:ring-st-form-active/40"
+  [st-popover-panel-id]="popoverId"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-describedby]="popoverId"
+>
+  <st-kit-icon name="circle-info" />
+</button>
+<st-popover [panelId]="popoverId"><ng-content /></st-popover>

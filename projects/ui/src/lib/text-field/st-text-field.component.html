@@ -1,0 +1,43 @@
+<st-field-shell
+  #shell
+  [label]="label()"
+  [controlId]="controlId"
+  [floated]="labelFloated()"
+  [required]="required()"
+  [size]="size()"
+  [feedback]="feedback()"
+>
+  <div [class]="rowClass()">
+    <input
+      st-field-control
+      fieldVariant="plain"
+      [class]="inputClass()"
+      [id]="controlId"
+      [type]="inputType()"
+      [stDecimal]="decimalDigits()"
+      [autocomplete]="autocomplete() ?? null"
+      [fieldSize]="size()"
+      [formField]="field()"
+      [attr.aria-invalid]="ariaInvalid() ? true : null"
+      [attr.aria-describedby]="feedback() ? feedbackId : null"
+      (focus)="focused.set(true)"
+      (blur)="focused.set(false)"
+    />
+    @if (suffix(); as unit) {
+      <span
+        class="shrink-0 text-sm text-st-text-secondary"
+        [class.invisible]="!labelFloated()"
+      >{{ unit }}</span>
+    }
+  </div>
+
+  @if (showClear()) {
+    <button
+      stFieldActions
+      [attr.aria-label]="clearAriaLabel()"
+      (click)="clearValue($event)"
+    >
+      <st-kit-icon name="xmark" [size]="shell.iconSize()" />
+    </button>
+  }
+</st-field-shell>

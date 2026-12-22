@@ -1,0 +1,17 @@
+<div class="st-splitter-pane__content">
+  <ng-content />
+</div>
+@if (showGutter()) {
+  <div class="st-splitter-gutter">
+    <button
+      type="button"
+      class="st-splitter-gutter__handle"
+      role="separator"
+      [attr.aria-orientation]="splitter.orientation() === 'vertical' ? 'horizontal' : 'vertical'"
+      [attr.aria-label]="gutterAriaLabel()"
+      [class.st-splitter-gutter__handle--active]="splitter.activeGutterIndex() === paneIndex()"
+      (pointerdown)="onGutterPointerDown($event)"
+      (keydown)="onGutterKeydown($event)"
+    ></button>
+  </div>
+}

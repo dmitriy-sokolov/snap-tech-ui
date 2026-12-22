@@ -1,0 +1,28 @@
+/**
+ * Skeleton placeholder (@snap-tech/ui). In-document; no z-index.
+ */
+.st-skeleton {
+  display      : block;
+  max-width    : 100%;
+  border-radius: var(--radius-st-control);
+  background   : var(--st-background-stroke);
+  animation    : st-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes st-skeleton-pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-skeleton {
+    animation: none;
+  }
+}

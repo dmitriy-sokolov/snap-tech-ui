@@ -1,0 +1,53 @@
+/**
+ * Tabs (@snap-tech/ui). Panel switcher; tab panels live in the parent template.
+ */
+.st-tabs {
+  flex-shrink  : 0;
+  padding      : 0 1rem;
+  border-bottom: var(--border-width-st) solid var(--st-form-stroke-default);
+  background   : var(--st-background-fill-panel);
+}
+
+.st-tabs__list {
+  display   : flex;
+  gap       : 0.25rem;
+  margin    : 0;
+  padding   : 0;
+  list-style: none;
+}
+
+.st-tabs__tab {
+  margin       : 0;
+  padding      : 0.75rem 0.5rem;
+  border       : 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background   : transparent;
+  color        : var(--st-text-icon-secondary);
+  font-size    : 0.875rem;
+  font-weight  : 500;
+  line-height  : 1.25rem;
+  cursor       : pointer;
+}
+
+.st-tabs__tab:hover {
+  color: var(--st-text-icon-primary);
+}
+
+.st-tabs__tab[aria-selected='true'] {
+  border-bottom-color: var(--st-form-active);
+  color              : var(--st-text-icon-primary);
+}
+
+.st-tabs__tab:focus-visible {
+  outline       : var(--outline-width-st) solid var(--st-form-active);
+  outline-offset: 2px;
+}
+
+/** Tabs in `st-panel` header (`stPanelHeaderMain`): panel already draws the bottom border. */
+.st-tabs--panel-header {
+  align-self   : stretch;
+  margin       : 0 -1rem;
+  padding      : 0 1rem;
+  border-bottom: 0;
+}

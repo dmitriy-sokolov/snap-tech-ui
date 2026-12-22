@@ -1,0 +1,49 @@
+<!-- eslint-disable-next-line @angular-eslint/template/no-inline-styles -->
+<div
+  #panel
+  popover="manual"
+  class="st-listbox"
+  role="listbox"
+  [id]="listId()"
+  [attr.aria-multiselectable]="multiple() || null"
+  [style.position-anchor]="anchorName()"
+  (mousedown)="$event.preventDefault()"
+>
+  @if (open()) {
+    @for (option of options(); track $index) {
+      <!-- Focus stays on the field, which handles the keys (aria-activedescendant). -->
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+      <div
+        role="option"
+        class="st-listbox__option"
+        [id]="optionId($index)"
+        [attr.aria-selected]="selectedValues().has(option.value)"
+        [attr.aria-disabled]="option.disabled || null"
+        [attr.data-active]="$index === activeIndex()"
+        (click)="pick.emit($index)"
+        (pointermove)="hover.emit($index)"
+      >
+        @if (multiple()) {
+          <span
+            class="st-checkbox"
+            aria-hidden="true"
+            [attr.data-checked]="selectedValues().has(option.value)"
+          ></span>
+        }
+        <span class="min-w-0 flex-1">
+          <span class="block truncate">{{ option.label }}</span>
+          @if (option.description; as description) {
+            <span class="block truncate text-xs text-st-text-secondary">{{ description }}</span>
+          }
+        </span>
+      </div>
+    } @empty {
+      @if (!loading()) {
+        <div class="st-listbox__note">{{ emptyLabel() }}</div>
+      }
+    }
+    @if (loading()) {
+      <div class="st-listbox__note">{{ loadingLabel() }}</div>
+    }
+  }
+</div>

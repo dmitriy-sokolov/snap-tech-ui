@@ -1,0 +1,178 @@
+/**
+ * File upload dropzone and file rows (@snap-tech/ui). Layout based on Prizm file-upload (MIT).
+ */
+.st-file-upload {
+  display              : grid;
+  gap                  : 1rem;
+}
+
+.st-file-upload__dropzone {
+  display              : flex;
+  flex-direction       : column;
+  align-items          : center;
+  padding              : 2rem;
+  border               : var(--border-width-st) dashed var(--st-form-stroke-default);
+  border-radius        : var(--radius-st-control);
+  background-color     : var(--st-form-fill-default);
+}
+
+.st-file-upload__dropzone:hover,
+.st-file-upload__dropzone--active {
+  border-color         : var(--st-form-stroke-hover);
+  background-color     : var(--st-row-hover);
+}
+
+.st-file-upload__dropzone-title {
+  margin-bottom        : 0.5rem;
+  font-size            : 1rem;
+  font-weight          : 600;
+  line-height          : 1.25rem;
+  color                : var(--st-text-icon-primary);
+}
+
+.st-file-upload__dropzone-description {
+  font-size            : 0.875rem;
+  line-height          : 1.25rem;
+  color                : var(--st-text-icon-secondary);
+  text-align           : center;
+}
+
+.st-file-upload__dropzone-extra:empty {
+  display              : none;
+}
+
+.st-file-upload__dropzone-extra {
+  margin-top           : 0.5rem;
+  font-size            : 0.75rem;
+  line-height          : 1rem;
+  color                : var(--st-text-icon-tertiary);
+}
+
+.st-file-upload__select {
+  margin-top           : 1rem;
+}
+
+.st-file-upload__file {
+  display              : grid;
+  grid-template-columns: 2.75rem 0.5rem minmax(0, 1fr) max-content auto;
+  grid-template-rows   : 1.5rem 1.25rem;
+  column-gap           : 0;
+  align-items          : baseline;
+}
+
+.st-file-upload__preview {
+  grid-row             : 1 / 3;
+  align-self           : stretch;
+  display              : flex;
+  align-items          : center;
+  justify-content      : center;
+  border               : var(--border-width-st) solid var(--st-form-stroke-default);
+  border-radius        : var(--radius-st-control);
+  background-color     : var(--st-form-fill-default);
+}
+
+.st-file-upload__preview-image {
+  width                : 2.75rem;
+  height               : 2.75rem;
+  object-fit           : cover;
+}
+
+.st-file-upload__preview-icon {
+  color                : var(--st-text-icon-secondary);
+}
+
+.st-file-upload__info {
+  grid-column          : 3;
+  display              : flex;
+  min-width            : 0;
+  align-items          : baseline;
+  padding-right        : 0.5rem;
+  overflow             : hidden;
+}
+
+.st-file-upload__name-row {
+  display              : flex;
+  min-width            : 0;
+  overflow             : hidden;
+}
+
+.st-file-upload__name,
+.st-file-upload__extension {
+  font-size            : 0.875rem;
+  font-weight          : 600;
+  line-height          : 1.25rem;
+  color                : var(--st-text-icon-primary);
+}
+
+.st-file-upload__name {
+  overflow             : hidden;
+  text-overflow        : ellipsis;
+  white-space          : nowrap;
+}
+
+.st-file-upload__size {
+  margin-left          : 0.5rem;
+  font-size            : 0.625rem;
+  line-height          : 0.75rem;
+  color                : var(--st-text-icon-tertiary);
+  white-space          : nowrap;
+}
+
+.st-file-upload__stage {
+  font-size            : 0.625rem;
+  line-height          : 0.75rem;
+  color                : var(--st-text-icon-tertiary);
+}
+
+.st-file-upload__actions {
+  display              : flex;
+  justify-content      : flex-end;
+  gap                  : 0.5rem;
+}
+
+.st-file-upload__progress {
+  grid-column          : 3 / -1;
+  display              : flex;
+  align-items          : center;
+  align-self           : end;
+}
+
+.st-file-upload__progress-bar {
+  flex                 : 1 1 auto;
+}
+
+.st-file-upload__progress-bar[data-status='success'] {
+  color                : var(--st-status-success-primary-default);
+}
+
+.st-file-upload__progress-bar[data-status='success']::-webkit-progress-value {
+  background           : var(--st-status-success-primary-default);
+}
+
+.st-file-upload__progress-bar[data-status='success']::-moz-progress-bar {
+  background           : var(--st-status-success-primary-default);
+}
+
+.st-file-upload__progress-bar[data-status='warning'] {
+  color                : var(--st-status-alarm-primary-default);
+}
+
+.st-file-upload__progress-bar[data-status='warning']::-webkit-progress-value {
+  background           : var(--st-status-alarm-primary-default);
+}
+
+.st-file-upload__progress-bar[data-status='warning']::-moz-progress-bar {
+  background           : var(--st-status-alarm-primary-default);
+}
+
+.st-file-upload__progress-bar[data-status='progress'] {
+  color                : var(--st-status-info-primary-default);
+}
+
+.st-file-upload__progress-value {
+  margin-left          : 0.5rem;
+  font-size            : 0.625rem;
+  font-weight          : 500;
+  line-height          : 0.75rem;
+  color                : var(--st-text-icon-secondary);
+}

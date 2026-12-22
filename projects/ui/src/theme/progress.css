@@ -1,0 +1,67 @@
+/**
+ * Progress bar (@snap-tech/ui). Native <progress> with stProgressBar; indeterminate when value is omitted.
+ * Based on Prizm progress-line (MIT), mapped to st tokens.
+ */
+@keyframes st-progress-indeterminate {
+  50% {
+    background-position: left;
+  }
+}
+
+.st-progress-bar {
+  -webkit-appearance: none;
+  -moz-appearance   : none;
+  appearance        : none;
+  display           : block;
+  width             : 100%;
+  margin            : 0;
+  border            : none;
+  border-radius     : var(--radius-st-control);
+  overflow          : hidden;
+  color             : var(--st-status-info-primary-default);
+  background-color  : var(--st-background-fill-secondary);
+}
+
+.st-progress-bar[data-size='m'] {
+  height: 1rem;
+}
+
+.st-progress-bar[data-size='s'] {
+  height: 0.25rem;
+}
+
+.st-progress-bar::-webkit-progress-bar {
+  background-color: var(--st-background-fill-secondary);
+}
+
+.st-progress-bar::-webkit-progress-value {
+  background: var(--st-status-info-primary-default);
+  transition: width 0.3s linear;
+}
+
+.st-progress-bar::-moz-progress-bar {
+  background: var(--st-status-info-primary-default);
+}
+
+.st-progress-bar:indeterminate {
+  background-color: transparent;
+  background-image: linear-gradient(to right,
+      var(--st-background-fill-secondary) 0 45%,
+      var(--st-status-info-primary-default) 45% 55%,
+      var(--st-background-fill-secondary) 55% 100%);
+  background-size    : 225%;
+  background-position: right;
+  animation          : st-progress-indeterminate 3s infinite ease-in-out;
+}
+
+.st-progress-bar:indeterminate::-webkit-progress-bar {
+  background-color: transparent;
+}
+
+.st-progress-bar:indeterminate::-webkit-progress-value {
+  background: transparent;
+}
+
+.st-progress-bar:indeterminate::-moz-progress-bar {
+  background: transparent;
+}

@@ -1,0 +1,85 @@
+<div class="st-calendar__header">
+  <button
+    st-button
+    appearance="secondary"
+    appearanceType="ghost"
+    iconOnly
+    type="button"
+    [attr.aria-label]="previousLabel()"
+    (click)="shift(-1)"
+  >
+    <st-kit-icon name="chevron-left" size="m" />
+  </button>
+  <button
+    type="button"
+    class="st-calendar__title"
+    [attr.aria-expanded]="level() === 'months'"
+    (click)="toggleLevel()"
+  >
+    {{ title() }}
+  </button>
+  <button
+    st-button
+    appearance="secondary"
+    appearanceType="ghost"
+    iconOnly
+    type="button"
+    [attr.aria-label]="nextLabel()"
+    (click)="shift(1)"
+  >
+    <st-kit-icon name="chevron-left" size="m" class="rotate-180" />
+  </button>
+</div>
+
+@if (level() === 'days') {
+  <div class="st-calendar__days">
+    @for (weekday of weekdays(); track $index) {
+      <span class="st-calendar__weekday">{{ weekday }}</span>
+    }
+    @for (day of days(); track day.getTime()) {
+      <button
+        type="button"
+        class="st-calendar__cell"
+        tabindex="-1"
+        [attr.data-outside]="day.getMonth() !== viewMonth()"
+        [attr.data-today]="isToday(day)"
+        [attr.data-selected]="isSingleSelected(day) ? true : null"
+        [attr.data-range-start]="showRangeHighlight(day) && isRangeStart(day) ? true : null"
+        [attr.data-range-end]="showRangeHighlight(day) && isRangeEnd(day) ? true : null"
+        [attr.data-in-range]="showRangeHighlight(day) && isInsideRange(day) ? true : null"
+        (click)="choose(day)"
+      >
+        {{ day.getDate() }}
+      </button>
+    }
+  </div>
+} @else {
+  <div class="st-calendar__months">
+    <div class="st-calendar__month-grid">
+      @for (name of monthNames(); track $index) {
+        <button
+          type="button"
+          class="st-calendar__cell"
+          tabindex="-1"
+          [attr.data-selected]="$index === viewMonth()"
+          (click)="chooseMonth($index)"
+        >
+          {{ name }}
+        </button>
+      }
+    </div>
+    <div #yearList class="st-calendar__years">
+      @for (year of years(); track year) {
+        <button
+          type="button"
+          class="st-calendar__cell"
+          tabindex="-1"
+          [attr.data-selected]="year === viewYear()"
+          (click)="viewYear.set(year)"
+        >
+          {{ year }}
+        </button>
+      }
+    </div>
+  </div>
+}

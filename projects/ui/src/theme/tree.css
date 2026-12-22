@@ -1,0 +1,94 @@
+/**
+ * Tree (@snap-tech/ui). Nodes are flat siblings indented by level (cdk/tree).
+ */
+.st-tree {
+  display       : flex;
+  flex-direction: column;
+}
+
+.st-tree__node {
+  position     : relative;
+  display      : flex;
+  align-items  : center;
+  gap          : 0.25rem;
+  min-height   : 2.25rem;
+  padding-right: 0.5rem;
+  outline      : none;
+  cursor       : pointer;
+}
+
+.st-tree__node:hover {
+  background: var(--st-row-hover);
+}
+
+.st-tree__node[aria-selected='true'] {
+  background: var(--st-row-selected);
+  box-shadow: inset var(--st-row-accent-width) 0 0 0 var(--st-row-accent);
+}
+
+.st-tree__node[aria-selected='true']:hover {
+  background: var(--st-row-selected);
+}
+
+.st-tree__node[data-selection-anchor='true'] {
+  box-shadow: inset var(--st-row-accent-width) 0 0 0 var(--st-row-accent);
+}
+
+.st-tree__node:focus-visible {
+  outline       : var(--outline-width-st) solid var(--st-form-active);
+  outline-offset: calc(var(--outline-width-st) * -1);
+}
+
+.st-tree__toggle,
+.st-tree__toggle-spacer {
+  display        : inline-flex;
+  flex           : none;
+  align-items    : center;
+  justify-content: center;
+  width          : 1.5rem;
+  height         : 1.5rem;
+}
+
+.st-tree__toggle {
+  margin-left  : 0.5rem;
+  padding      : 0;
+  border       : 0;
+  border-radius: var(--radius-st-full);
+  background   : transparent;
+  color        : var(--st-text-icon-secondary);
+  cursor       : pointer;
+}
+
+.st-tree__toggle-spacer {
+  margin-left: 0.5rem;
+}
+
+.st-tree__toggle:hover {
+  background: color-mix(in srgb, var(--st-text-icon-primary) 16%, transparent);
+  color     : var(--st-text-icon-primary);
+}
+
+.st-tree__toggle::before {
+  content      : '';
+  width        : 0.4rem;
+  height       : 0.4rem;
+  border-right : 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform    : translateX(-1px) rotate(-45deg);
+  transition   : transform 0.15s;
+}
+
+.st-tree__toggle[aria-expanded='true']::before {
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.st-tree__content {
+  min-width: 0;
+  flex     : 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-tree__toggle::before {
+    transition: none;
+  }
+}

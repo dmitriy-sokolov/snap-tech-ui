@@ -1,0 +1,115 @@
+<div class="flex flex-wrap items-center justify-end gap-2 text-sm text-st-text-secondary">
+  <span>{{ rangeLabel() }}</span>
+  @if (isTotalKnown()) {
+    <div class="flex items-center gap-0.5">
+      <button
+        st-button
+        appearance="secondary"
+        appearanceType="ghost"
+        iconOnly
+        size="m"
+        type="button"
+        [disabled]="!hasFirst()"
+        [attr.aria-label]="firstLabel()"
+        (click)="first()"
+      >
+        <span class="inline-flex -space-x-3" aria-hidden="true">
+          <st-kit-icon name="chevron-left" size="m" />
+          <st-kit-icon name="chevron-left" size="m" />
+        </span>
+      </button>
+      <button
+        st-button
+        appearance="secondary"
+        appearanceType="ghost"
+        iconOnly
+        size="m"
+        type="button"
+        [disabled]="!hasPrevious()"
+        [attr.aria-label]="previousLabel()"
+        (click)="previous()"
+      >
+        <st-kit-icon name="chevron-left" size="m" />
+      </button>
+      @for (block of pageBlocks(); track $index) {
+        @if (block.kind === 'ellipsis') {
+          <span class="inline-flex min-w-6 items-center justify-center text-st-text-secondary select-none" aria-hidden="true"
+            >…</span
+          >
+        } @else {
+          @if (block.page === currentPageOneBased()) {
+            <span
+              class="inline-flex min-w-8 items-center justify-center rounded-st-control bg-st-button-secondary-active px-1 py-0.5 text-sm font-semibold text-st-text-primary select-none"
+              aria-current="page"
+              >{{ block.page }}</span
+            >
+          } @else {
+            <button
+              type="button"
+              class="inline-flex min-w-8 items-center justify-center rounded-st-control border-0 bg-transparent px-1 py-0.5 text-sm font-semibold text-st-text-secondary transition hover:bg-st-button-ghost-hover hover:text-st-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-st-border-focus"
+              (click)="goToPage(block.page)"
+            >
+              {{ block.page }}
+            </button>
+          }
+        }
+      }
+      <button
+        st-button
+        appearance="secondary"
+        appearanceType="ghost"
+        iconOnly
+        size="m"
+        type="button"
+        [disabled]="!hasNextPage()"
+        [attr.aria-label]="nextLabel()"
+        (click)="next()"
+      >
+        <st-kit-icon name="chevron-left" size="m" class="rotate-180" />
+      </button>
+      <button
+        st-button
+        appearance="secondary"
+        appearanceType="ghost"
+        iconOnly
+        size="m"
+        type="button"
+        [disabled]="!hasLast()"
+        [attr.aria-label]="lastLabel()"
+        (click)="last()"
+      >
+        <span class="inline-flex -space-x-3" aria-hidden="true">
+          <st-kit-icon name="chevron-left" size="m" class="rotate-180" />
+          <st-kit-icon name="chevron-left" size="m" class="rotate-180" />
+        </span>
+      </button>
+    </div>
+  } @else {
+    <button
+      st-button
+      appearance="secondary"
+      appearanceType="ghost"
+      iconOnly
+      size="m"
+      type="button"
+      [disabled]="!hasPrevious()"
+      [attr.aria-label]="previousLabel()"
+      (click)="previous()"
+    >
+      <st-kit-icon name="chevron-left" size="m" />
+    </button>
+    <button
+      st-button
+      appearance="secondary"
+      appearanceType="ghost"
+      iconOnly
+      size="m"
+      type="button"
+      [disabled]="!hasNextPage()"
+      [attr.aria-label]="nextLabel()"
+      (click)="next()"
+    >
+      <st-kit-icon name="chevron-left" size="m" class="rotate-180" />
+    </button>
+  }
+</div>

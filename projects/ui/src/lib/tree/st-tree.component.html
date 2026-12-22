@@ -1,0 +1,53 @@
+<cdk-tree
+  class="st-tree"
+  [dataSource]="dataSource()"
+  [childrenAccessor]="children"
+  [expansionKey]="expansionKey"
+  [trackBy]="trackByNode"
+>
+  <cdk-tree-node
+    *cdkTreeNodeDef="let node"
+    #item="cdkTreeNode"
+    class="st-tree__node"
+    cdkTreeNodePadding
+    cdkTreeNodePaddingIndent="1.5rem"
+    [isExpandable]="expandable(node)"
+    [attr.aria-selected]="isSelected(node)"
+    [attr.data-selection-anchor]="isSelectionAnchor(node) ? true : null"
+    (expandedChange)="onExpandedChange(node, $event)"
+    (click)="onNodeActivate(node, $event)"
+    (keydown.enter)="onNodeActivate(node, $event)"
+  >
+    @if (loading(node)) {
+      <span class="st-tree__toggle-spacer">
+        <st-loader-spinner size="s" [label]="loadingLabel()" />
+      </span>
+    } @else if (item.isExpandable) {
+      <button
+        type="button"
+        class="st-tree__toggle"
+        cdkTreeNodeToggle
+        [attr.aria-label]="item.isExpanded ? collapseLabel() : expandLabel()"
+        [attr.aria-expanded]="item.isExpanded"
+      ></button>
+    } @else {
+      <span class="st-tree__toggle-spacer"></span>
+    }
+    <div class="st-tree__content">
+      <ng-container
+        [ngTemplateOutlet]="nodeDef().template"
+        [ngTemplateOutletContext]="{
+          $implicit: node,
+          level: item.level,
+          expanded: item.isExpanded,
+          expandable: item.isExpandable,
+          loading: loading(node),
+        }"
+      />
+    </div>
+  </cdk-tree-node>
+</cdk-tree>
+
+@if (rootsLoading()) {
+  <ng-content select="[stTreeLoading]" />
+}

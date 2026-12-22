@@ -1,0 +1,14 @@
+<div class="st-tabs__list" role="tablist">
+  @for (item of items(); track item.id) {
+    <button
+      type="button"
+      role="tab"
+      class="st-tabs__tab"
+      [attr.aria-selected]="active() === item.id"
+      [attr.tabindex]="active() === item.id ? 0 : -1"
+      (click)="active.set(item.id)"
+    >
+      {{ item.label }}
+    </button>
+  }
+</div>

@@ -1,0 +1,25 @@
+/**
+ * Blocking loader popover (@snap-tech/ui). Top layer, no z-index.
+ * Panel is sized to the host via JS (getBoundingClientRect); no ::backdrop (viewport-wide).
+ */
+.st-loader-popover {
+  margin         : 0;
+  padding        : 0;
+  border         : none;
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  background     : var(--st-loader-scrim, rgb(15 17 21 / 0.45));
+  color          : var(--st-text-icon-primary);
+  box-sizing     : border-box;
+  overflow       : hidden;
+}
+
+.st-loader-popover:popover-open {
+  opacity: 1;
+}
+
+.st-loader-popover:not(:popover-open) {
+  opacity       : 0;
+  pointer-events: none;
+}

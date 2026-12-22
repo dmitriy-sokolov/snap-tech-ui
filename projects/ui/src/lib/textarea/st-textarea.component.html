@@ -1,0 +1,31 @@
+<st-field-shell
+  layout="area"
+  [label]="label()"
+  [controlId]="controlId"
+  [floated]="labelFloated()"
+  [required]="required()"
+  [feedback]="feedback()"
+>
+  <textarea
+    st-field-control
+    fieldVariant="plain"
+    class="block max-h-48 min-h-16 resize-none overflow-y-auto field-sizing-content"
+    [id]="controlId"
+    [formField]="field()"
+    [attr.aria-invalid]="ariaInvalid() ? true : null"
+    [attr.aria-describedby]="feedback() ? feedbackId : null"
+    (focus)="focused.set(true)"
+    (blur)="focused.set(false)"
+  ></textarea>
+
+  @if (maxLength() !== undefined) {
+    <span
+      stFieldFooter
+      class="pointer-events-none absolute right-3 bottom-1.5 text-xs"
+      [class.text-st-text-tertiary]="!overLimit()"
+      [class.text-st-status-alarm]="overLimit()"
+    >
+      {{ length() }} / {{ maxLength() }}
+    </span>
+  }
+</st-field-shell>

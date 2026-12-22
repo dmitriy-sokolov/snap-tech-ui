@@ -1,0 +1,65 @@
+<!-- eslint-disable-next-line @angular-eslint/template/no-inline-styles -->
+<div
+  class="st-field-shell__box relative w-full min-w-0 overflow-visible rounded-st-control border bg-st-form-fill transition-colors"
+  [class]="boxClass()"
+  [class.border-st-status-alarm]="emphasisBorder()"
+  [class.border-st-form-stroke]="!emphasisBorder()"
+  [class.hover:border-st-form-stroke-hover]="!emphasisBorder()"
+  [class.focus-within:border-st-form-active]="!emphasisBorder()"
+  [class.focus-within:ring-2]="!emphasisBorder()"
+  [class.focus-within:ring-st-form-active/30]="!emphasisBorder()"
+  [style.anchor-name]="anchorName()"
+  [attr.data-size]="size()"
+>
+  <div [class]="rowClass()">
+    @if (hasLeading()) {
+      <div class="st-field-shell__leading">
+        <ng-content select="[stFieldLeading]" />
+      </div>
+    }
+
+    <div [class]="mainClass()">
+      <label [class]="labelClass()" [for]="controlId()">
+        {{ label() }}
+        @if (required()) {
+          <span class="text-st-status-alarm" aria-hidden="true">*</span>
+        }
+      </label>
+
+      <ng-content />
+
+      @if (feedback(); as current) {
+        <span class="sr-only" [id]="feedbackId()">{{ current.message }}</span>
+      }
+    </div>
+
+    @if (hasTrailing()) {
+      <div class="st-field-shell__trailing">
+        @if (hasActions()) {
+          <div class="st-field-shell__actions">
+            <ng-content select="[stFieldActions]" />
+          </div>
+        }
+
+        @if (feedback(); as current) {
+          <div class="st-field-shell__feedback">
+            <button
+              type="button"
+              [class]="feedbackButtonClass()"
+              [st-popover-panel-id]="feedbackPopoverId()"
+              [attr.aria-label]="current.message"
+            >
+              <st-kit-icon [name]="feedbackIconName()" [size]="iconSize()" />
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <ng-content select="[stFieldFooter]" />
+
+  @if (feedback(); as current) {
+    <st-popover [panelId]="feedbackPopoverId()">{{ current.message }}</st-popover>
+  }
+</div>

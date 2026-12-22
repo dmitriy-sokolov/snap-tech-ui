@@ -1,0 +1,32 @@
+<div
+  #panel
+  popover="manual"
+  class="st-toast-popover"
+  role="region"
+  [attr.aria-label]="regionLabel()"
+>
+  <div class="st-toast-stack">
+    @for (toast of toast.messages(); track toast.id) {
+      <article
+        class="st-toast-item"
+        [attr.data-kind]="toast.kind"
+        [attr.role]="toast.kind === 'error' ? 'alert' : 'status'"
+      >
+        <div class="min-w-0 flex-1">
+          @if (toast.title) {
+            <p class="st-toast-title">{{ toast.title }}</p>
+          }
+          <p class="st-toast-message">{{ toast.message }}</p>
+        </div>
+        <button
+          type="button"
+          class="st-toast-dismiss"
+          [attr.aria-label]="dismissLabel()"
+          (click)="toastService.dismiss(toast.id)"
+        >
+          ×
+        </button>
+      </article>
+    }
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<nav aria-label="breadcrumb">
+  <ol class="st-breadcrumbs">
+    @for (item of items(); track item.id) {
+      <li class="st-breadcrumbs__item">
+        @if (!$last && item.navigable) {
+          <button type="button" class="st-breadcrumbs__link" (click)="onItemClick(item.id)">
+            {{ item.label }}
+          </button>
+        } @else {
+          <span class="st-breadcrumbs__current" [attr.aria-current]="$last ? 'page' : null">{{ item.label }}</span>
+        }
+      </li>
+    }
+  </ol>
+</nav>

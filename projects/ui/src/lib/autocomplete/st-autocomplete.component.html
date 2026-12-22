@@ -1,0 +1,50 @@
+<st-field-shell
+  #shell
+  [label]="label()"
+  [controlId]="controlId"
+  [floated]="floated()"
+  [required]="required()"
+  [size]="size()"
+  [feedback]="feedback()"
+>
+  <input
+    st-field-control
+    fieldVariant="plain"
+    class="block w-full"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    [id]="controlId"
+    [fieldSize]="size()"
+    [value]="display()"
+    [disabled]="state().disabled()"
+    [attr.aria-expanded]="listOpen()"
+    [attr.aria-controls]="listId"
+    [attr.aria-activedescendant]="navigator.activeIndex() >= 0 && listOpen() ? listId + '-option-' + navigator.activeIndex() : null"
+    [attr.aria-invalid]="ariaInvalid() ? true : null"
+    [attr.aria-describedby]="feedback() ? feedbackId : null"
+    (input)="onInput($event)"
+    (keydown)="navigator.keydown($event)"
+    (focus)="focused.set(true)"
+    (blur)="onBlur()"
+  />
+
+  @if (showClear()) {
+    <button stFieldActions [attr.aria-label]="clearAriaLabel()" (click)="clear()">
+      <st-kit-icon name="xmark" [size]="shell.iconSize()" />
+    </button>
+  }
+</st-field-shell>
+
+<st-listbox
+  [listId]="listId"
+  [anchorName]="shell.anchorName()"
+  [options]="options()"
+  [selected]="selectedValues()"
+  [open]="listOpen()"
+  [activeIndex]="navigator.activeIndex()"
+  [loading]="loading()"
+  (pick)="pick($event)"
+  (hover)="navigator.hover($event)"
+/>

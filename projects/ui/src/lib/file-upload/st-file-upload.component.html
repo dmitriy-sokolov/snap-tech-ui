@@ -1,0 +1,107 @@
+@if (label(); as fieldLabel) {
+  <span class="st-file-upload__label mb-1 block text-sm text-st-text-primary">{{ fieldLabel }}</span>
+}
+
+<input
+  #fileInput
+  class="sr-only"
+  type="file"
+  tabindex="-1"
+  [accept]="accept()"
+  [multiple]="multiple()"
+  [disabled]="controlDisabled()"
+  (change)="onFileInputChange($event)"
+/>
+
+<div
+  class="st-file-upload__dropzone"
+  [class.st-file-upload__dropzone--active]="dragActive()"
+  (drop)="onDrop($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave()"
+>
+  <div class="st-file-upload__dropzone-title">{{ dropzoneTitle() }}</div>
+  <div class="st-file-upload__dropzone-description">{{ dropzoneDescription() }}</div>
+
+  <div class="st-file-upload__dropzone-extra">
+    <ng-content />
+  </div>
+
+  <button
+    st-button
+    type="button"
+    appearance="secondary"
+    appearanceType="outline"
+    size="xm"
+    class="st-file-upload__select"
+    [disabled]="controlDisabled() || !canAddFiles()"
+    [attr.title]="!canAddFiles() ? selectLimitHint() : null"
+    (click)="openFileDialog(fileInput)"
+  >
+    {{ selectLabel() }}
+  </button>
+</div>
+
+@for (item of fileItems(); track item.key) {
+  <div class="st-file-upload__file">
+    <div class="st-file-upload__preview">
+      @if (item.value.previewUrl) {
+        <img class="st-file-upload__preview-image" alt="" [src]="item.value.previewUrl" />
+      } @else {
+        <st-kit-icon class="st-file-upload__preview-icon" name="file-empty" size="m" />
+      }
+    </div>
+
+    <div class="st-file-upload__info">
+      <div class="st-file-upload__name-row" [attr.title]="item.key">
+        <span class="st-file-upload__name">{{ item.names.base }}</span>
+        <span class="st-file-upload__extension">{{ item.names.extension }}</span>
+      </div>
+      <span class="st-file-upload__size">{{ item.sizeLabel }}</span>
+    </div>
+
+    <div class="st-file-upload__stage">{{ item.stageLabel }}</div>
+
+    <div class="st-file-upload__actions">
+      @if (item.value.error && showRetry()) {
+        <button
+          st-button
+          type="button"
+          appearance="secondary"
+          appearanceType="ghost"
+          size="s"
+          iconOnly
+          [disabled]="controlDisabled()"
+          [attr.aria-label]="retryLabel()"
+          (click)="retry.emit(item.value.file)"
+        >
+          <st-kit-icon name="arrow-rotate-right" size="s" />
+        </button>
+      }
+      <button
+        st-button
+        type="button"
+        appearance="secondary"
+        appearanceType="ghost"
+        size="s"
+        iconOnly
+        [disabled]="controlDisabled()"
+        [attr.aria-label]="removeLabel()"
+        (click)="removeFile(item.key)"
+      >
+        <st-kit-icon name="trash" size="s" />
+      </button>
+    </div>
+
+    <div class="st-file-upload__progress">
+      <progress
+        stProgressBar
+        class="st-file-upload__progress-bar"
+        max="100"
+        [attr.data-status]="item.status"
+        [value]="item.value.progress"
+      ></progress>
+      <span class="st-file-upload__progress-value">{{ item.value.progress }}%</span>
+    </div>
+  </div>
+}

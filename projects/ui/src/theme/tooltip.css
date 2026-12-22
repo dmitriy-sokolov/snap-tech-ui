@@ -1,0 +1,33 @@
+/**
+ * Tooltip (@snap-tech/ui). Native Popover API (`popover="hint"`), no z-index.
+ * Coordinates are set in JS (viewport-aware fallbacks); see st-tooltip-placement.util.ts.
+ */
+.st-tooltip-host {
+  display: inline-flex;
+}
+
+.st-tooltip {
+  position     : fixed;
+  inset        : auto;
+  margin       : 0;
+  width        : max-content;
+  max-width    : 16rem;
+  padding      : 0.25rem 0.5rem;
+  border       : var(--border-width-st) solid var(--st-form-stroke-default);
+  border-radius: var(--radius-st-control);
+  background   : var(--st-form-fill-default);
+  color        : var(--st-text-icon-primary);
+  font-size    : 0.75rem;
+  line-height  : 1.375;
+  text-align   : left;
+  text-wrap    : pretty;
+  box-shadow   : var(--shadow-st-popover);
+}
+
+.st-tooltip:popover-open {
+  opacity: 1;
+}
+
+.st-tooltip:not(:popover-open) {
+  opacity: 0;
+}

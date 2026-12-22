@@ -1,0 +1,37 @@
+/**
+ * Native Popover API panels (@snap-tech/ui). Top layer — no z-index.
+ * Position via CSS anchor when supported (trigger sets anchor-name).
+ */
+.st-popover {
+  margin       : 0;
+  width        : max-content;
+  max-width    : 16rem;
+  padding      : 0.25rem 0.5rem;
+  border       : var(--border-width-st) solid var(--st-form-stroke-default);
+  border-radius: var(--radius-st-control);
+  background   : var(--st-form-fill-default);
+  color        : var(--st-text-icon-primary);
+  font-size    : 0.75rem;
+  line-height  : 1.375;
+  text-align   : left;
+  text-wrap    : pretty;
+  box-shadow   : var(--shadow-st-popover);
+}
+
+@supports (bottom: anchor(top)) {
+  .st-popover {
+    position     : fixed;
+    inset        : auto;
+    bottom       : anchor(top);
+    right        : anchor(right);
+    margin-bottom: 0.375rem;
+  }
+}
+
+.st-popover:popover-open {
+  opacity: 1;
+}
+
+.st-popover:not(:popover-open) {
+  opacity: 0;
+}

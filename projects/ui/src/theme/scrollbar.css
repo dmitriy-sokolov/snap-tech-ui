@@ -1,0 +1,8 @@
+/**
+ * Thin scrollbars in the kit colors. Both properties are inherited, so one rule on the root
+ * styles every scroll container of the application (page, panels, lists, calendar years).
+ */
+:root {
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-form-stroke-default) transparent;
+}

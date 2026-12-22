@@ -1,0 +1,123 @@
+<st-field-shell
+  #shell
+  [label]="label()"
+  [controlId]="controlId"
+  [floated]="floated()"
+  [required]="required()"
+  [size]="size()"
+  [feedback]="feedback()"
+>
+  @if (editing()) {
+    <div class="relative min-w-0">
+      @if (showFormatHint()) {
+        <span
+          class="pointer-events-none absolute inset-0 truncate whitespace-pre"
+          aria-hidden="true"
+          [class.text-sm]="size() === 'm'"
+          [class.text-xs]="size() === 's'"
+        >
+          @for (part of hintParts(); track $index) {
+            <span [class]="part.filled ? 'text-st-text-primary' : 'text-st-text-tertiary'">{{ part.text }}</span>
+          }
+        </span>
+      }
+      <input
+        #input
+        st-field-control
+        fieldVariant="plain"
+        class="st-date-field__input block w-full"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        [class.st-date-field__input--masked]="showFormatHint()"
+        [id]="controlId"
+        [fieldSize]="size()"
+        [value]="editDisplay()"
+        [disabled]="state().disabled()"
+        [attr.aria-invalid]="ariaInvalid() ? true : null"
+        [attr.aria-describedby]="feedback() ? feedbackId : null"
+        (input)="onEditInput($event)"
+        (focus)="onEditFocus()"
+        (blur)="onEditBlur()"
+        (keydown)="onEditKeydown($event)"
+      />
+    </div>
+  } @else {
+    <button
+      #viewButton
+      st-field-control
+      fieldVariant="plain"
+      class="block w-full truncate text-left"
+      type="button"
+      [id]="controlId"
+      [fieldSize]="size()"
+      [disabled]="state().disabled()"
+      [attr.aria-invalid]="ariaInvalid() ? true : null"
+      [attr.aria-describedby]="feedback() ? feedbackId : null"
+      (click)="enterEdit()"
+    >
+      @if (viewText(); as text) {
+        {{ text }}
+      } @else {
+        <span class="text-st-text-tertiary">{{ placeholder() }}</span>
+      }
+    </button>
+  }
+
+  @if (showClear()) {
+    <button stFieldActions [attr.aria-label]="clearAriaLabel()" (click)="clear()">
+      <st-kit-icon name="xmark" [size]="shell.iconSize()" />
+    </button>
+  }
+  <button
+    stFieldActions
+    aria-haspopup="dialog"
+    [attr.aria-label]="openAriaLabel()"
+    [attr.aria-expanded]="dropdown.open()"
+    [attr.aria-controls]="calendarId"
+    [disabled]="state().disabled()"
+    (click)="toggleCalendar()"
+  >
+    <st-kit-icon name="calendar" [size]="shell.iconSize()" />
+  </button>
+</st-field-shell>
+
+<st-date-popover-panel
+  [panelId]="calendarId"
+  [label]="label()"
+  [anchorName]="popoverAnchorName()"
+  [open]="dropdown.open()"
+>
+  <div class="st-calendar__bounds">
+    <span class="st-calendar__bounds-label">{{ boundariesLabel() }}</span>
+    <div class="st-calendar__bounds-toggles">
+      <button
+        st-button
+        appearance="secondary"
+        appearanceType="ghost"
+        size="s"
+        type="button"
+        [attr.aria-pressed]="fromOn()"
+        (click)="toggleFrom($event)"
+      >
+        {{ fromToggleLabel() }}
+      </button>
+      <button
+        st-button
+        appearance="secondary"
+        appearanceType="ghost"
+        size="s"
+        type="button"
+        [attr.aria-pressed]="toOn()"
+        (click)="toggleTo($event)"
+      >
+        {{ toToggleLabel() }}
+      </button>
+    </div>
+  </div>
+  <st-month-grid
+    [viewAnchor]="calendarViewAnchor()"
+    [dayMarks]="calendarDayMarks()"
+    (daySelect)="onPickDay($event)"
+  />
+</st-date-popover-panel>

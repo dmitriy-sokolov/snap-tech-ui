@@ -1,0 +1,15 @@
+<!-- eslint-disable-next-line @angular-eslint/template/no-inline-styles -->
+<div
+  #panel
+  popover="manual"
+  class="st-calendar"
+  role="dialog"
+  [id]="panelId()"
+  [attr.aria-label]="label()"
+  [style.position-anchor]="anchorName()"
+  (mousedown)="keepFocus($event)"
+>
+  @if (open()) {
+    <ng-content />
+  }
+</div>

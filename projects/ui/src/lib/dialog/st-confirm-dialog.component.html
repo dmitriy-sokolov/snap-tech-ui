@@ -1,0 +1,16 @@
+<st-dialog [open]="open()" [title]="options().title" (closed)="finish(false)">
+  <p class="m-0">{{ options().message }}</p>
+  <div stDialogActions class="contents">
+    <button st-button appearance="secondary" type="button" (click)="finish(false)">
+      {{ options().cancelLabel ?? defaultCancelLabel() }}
+    </button>
+    <button
+      st-button
+      type="button"
+      [appearance]="options().danger ? 'danger' : 'primary'"
+      (click)="finish(true)"
+    >
+      {{ options().confirmLabel ?? defaultConfirmLabel() }}
+    </button>
+  </div>
+</st-dialog>

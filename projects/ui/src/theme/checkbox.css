@@ -1,0 +1,90 @@
+/**
+ * Checkbox and toggle (@snap-tech/ui). Applied to a native `input[type=checkbox]`;
+ * `.st-checkbox` also works on a decorative `span[data-checked]` (option rows of a listbox).
+ */
+.st-checkbox,
+.st-toggle {
+  appearance: none;
+  display   : inline-grid;
+  flex      : none;
+  margin    : 0;
+  cursor    : pointer;
+  border    : var(--border-width-st) solid var(--st-form-stroke-default);
+  background: var(--st-form-fill-default);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.st-checkbox:hover,
+.st-toggle:hover {
+  border-color: var(--st-form-stroke-hover);
+}
+
+.st-checkbox:focus-visible,
+.st-toggle:focus-visible {
+  outline       : var(--outline-width-st) solid var(--st-form-active);
+  outline-offset: var(--outline-offset-st);
+}
+
+.st-checkbox:disabled,
+.st-toggle:disabled {
+  cursor: not-allowed;
+}
+
+.st-checkbox {
+  place-content: center;
+  width        : 1rem;
+  height       : 1rem;
+  border-radius: var(--radius-st-control);
+}
+
+.st-checkbox:checked,
+.st-checkbox[data-checked='true'] {
+  border-color: var(--st-button-primary-solid-default);
+  background  : var(--st-button-primary-solid-default);
+}
+
+.st-checkbox:checked::before,
+.st-checkbox[data-checked='true']::before {
+  content     : '';
+  width       : 0.3rem;
+  height      : 0.6rem;
+  border      : solid var(--st-text-icon-exception);
+  border-width: 0 2px 2px 0;
+  transform   : translateY(-1px) rotate(45deg);
+}
+
+.st-toggle {
+  align-items  : center;
+  width        : 2rem;
+  height       : 1.125rem;
+  padding      : 0 0.125rem;
+  border-radius: var(--radius-st-full);
+}
+
+.st-toggle::before {
+  content      : '';
+  width        : 0.75rem;
+  height       : 0.75rem;
+  border-radius: var(--radius-st-full);
+  background   : var(--st-text-icon-secondary);
+  transition   : transform 0.15s, background-color 0.15s;
+}
+
+.st-toggle:checked {
+  border-color: var(--st-button-primary-solid-default);
+  background  : var(--st-button-primary-solid-default);
+}
+
+.st-toggle:checked::before {
+  background: var(--st-text-icon-exception);
+  transform : translateX(0.875rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .st-checkbox,
+  .st-toggle,
+  .st-toggle::before {
+    transition: none;
+  }
+}

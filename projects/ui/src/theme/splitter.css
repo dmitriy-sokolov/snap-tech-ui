@@ -1,0 +1,122 @@
+/**
+ * Splitter layout (@snap-tech/ui). In-document; no z-index.
+ * Gutter track + centered handle (Prizm-style); resize only via handle.
+ */
+.st-splitter {
+  --st-splitter-gutter-size     : var(--spacing-st-splitter-gutter);
+  --st-splitter-handle-thickness: max(2px, calc(var(--st-splitter-gutter-size) * 0.5));
+  --st-splitter-handle-bg       : var(--st-status-none-primary-default);
+  --st-splitter-handle-bg-hover : var(--st-status-none-primary-hover);
+  --st-splitter-handle-bg-active: var(--st-status-info-primary-default);
+
+  display    : flex;
+  align-items: stretch;
+  min-width  : 0;
+  min-height : 0;
+  width      : 100%;
+  height     : 100%;
+}
+
+.st-splitter--vertical {
+  flex-direction: column;
+}
+
+.st-splitter-pane {
+  display   : flex;
+  min-width : 0;
+  min-height: 0;
+  overflow  : hidden;
+  align-self: stretch;
+}
+
+.st-splitter:not(.st-splitter--vertical) .st-splitter-pane {
+  flex-direction: row;
+  height        : 100%;
+}
+
+.st-splitter--vertical .st-splitter-pane {
+  flex-direction: column;
+  width         : 100%;
+}
+
+.st-splitter-pane__content {
+  display       : flex;
+  flex          : 1 1 auto;
+  flex-direction: column;
+  min-width     : 0;
+  min-height    : 0;
+  height        : 100%;
+  overflow      : auto;
+}
+
+.st-splitter-gutter {
+  position       : relative;
+  display        : flex;
+  flex-shrink    : 0;
+  align-items    : center;
+  justify-content: center;
+  pointer-events : none;
+}
+
+.st-splitter:not(.st-splitter--vertical) .st-splitter-gutter {
+  align-self: stretch;
+  width     : var(--st-splitter-gutter-size);
+}
+
+.st-splitter--vertical .st-splitter-gutter {
+  height: var(--st-splitter-gutter-size);
+  width : 100%;
+}
+
+.st-splitter:not(.st-splitter--no-border) .st-splitter-gutter {
+  background: var(--st-background-stroke);
+}
+
+.st-splitter--no-border .st-splitter-gutter {
+  background: transparent;
+}
+
+.st-splitter-gutter__handle {
+  box-sizing    : border-box;
+  flex-shrink   : 0;
+  margin        : 0;
+  padding       : 0;
+  border        : none;
+  pointer-events: auto;
+  touch-action  : none;
+  border-radius : var(--radius-st-full);
+  background    : var(--st-splitter-handle-bg);
+  transition    : background-color 0.15s ease;
+}
+
+.st-splitter:not(.st-splitter--vertical) .st-splitter-gutter__handle {
+  width     : var(--st-splitter-handle-thickness);
+  height    : 2.5rem;
+  max-height: min(4rem, 40%);
+  cursor    : col-resize;
+}
+
+.st-splitter--vertical .st-splitter-gutter__handle {
+  width    : 2.5rem;
+  max-width: min(4rem, 40%);
+  height   : var(--st-splitter-handle-thickness);
+  cursor   : row-resize;
+}
+
+.st-splitter-gutter__handle:hover {
+  background: var(--st-splitter-handle-bg-hover);
+}
+
+.st-splitter-gutter__handle.st-splitter-gutter__handle--active,
+.st-splitter-gutter__handle:active {
+  background: var(--st-splitter-handle-bg-active);
+}
+
+.st-splitter-gutter__handle:focus {
+  outline: none;
+}
+
+.st-splitter-gutter__handle:focus-visible {
+  outline       : var(--outline-width-st) solid var(--st-background-stroke-focus);
+  outline-offset: var(--outline-offset-st);
+}

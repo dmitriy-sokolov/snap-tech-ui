@@ -1,0 +1,291 @@
+/**
+ * Table (@snap-tech/ui). Native <table> in a scroll container.
+ *
+ * The title row and the filter row (`tr.st-table__filters`) stick as two header rows.
+ * Filter markup: `.st-table__filter` > `.st-table__filter-control` + `.st-table__filter-trailing`.
+ * The trailing slot is empty here — the icon belongs to the caller.
+ *
+ * Pinned cells (`data-pinned="start|end"`) use a local stacking order. `isolation` on the
+ * table keeps those values inside the table; they do not compete with dialogs or toasts.
+ * Column edges are `border-inline-end`. An end-pinned cell draws its own start border,
+ * because the previous cell's border scrolls underneath it.
+ */
+.st-table {
+  width          : 100%;
+  border-collapse: separate;
+  border-spacing : 0;
+  font-size      : 0.875rem;
+  color          : var(--st-text-icon-primary);
+  isolation      : isolate;
+}
+
+.st-table th,
+.st-table td {
+  padding          : 0.5rem 0.75rem;
+  border-bottom    : var(--border-width-st) solid var(--st-background-stroke);
+  border-inline-end: var(--border-width-st) solid var(--st-background-stroke);
+  text-align       : left;
+  vertical-align   : middle;
+}
+
+/* Table `width` is the content box (padding is added). Zero inline padding so
+   TanStack `size` is the painted column width. */
+.st-table :is(th, td).st-table__cell--control {
+  padding-inline: 0;
+  text-align    : center;
+  white-space   : nowrap;
+}
+
+.st-table :is(th, td).st-table__cell--control .st-tree__toggle,
+.st-table :is(th, td).st-table__cell--control .st-tree__toggle-spacer {
+  margin-inline: 0;
+}
+
+.st-table th:last-child,
+.st-table td:last-child {
+  border-inline-end: 0;
+}
+
+/* A header cell that spans the filter row paints over the previous cell's end border.
+   The spanning cell owns that edge for the whole height, including the body. */
+.st-table :is(th, td)[data-before-span] {
+  border-inline-end: 0;
+}
+
+.st-table :is(th, td)[data-span-edge] {
+  border-inline-start: var(--border-width-st) solid var(--st-background-stroke);
+}
+
+/* The sticky edge owns the line: the neighbour's border scrolls underneath. */
+.st-table :is(th, td):has(+ [data-pinned='end']) {
+  border-inline-end: 0;
+}
+
+.st-table thead th {
+  position      : sticky;
+  top           : 0;
+  z-index       : 2;
+  height        : 2rem;
+  padding-top   : 0;
+  padding-bottom: 0;
+  background    : var(--st-table-fill-header-default);
+  color         : var(--st-text-icon-secondary);
+  font-size     : 0.75rem;
+  font-weight   : 500;
+  white-space   : nowrap;
+}
+
+.st-table thead th[rowspan='2'] {
+  height: auto;
+}
+
+.st-table thead tr.st-table__filters>th {
+  top        : 2rem;
+  height     : auto;
+  padding    : 0;
+  color      : var(--st-text-icon-primary);
+  font-size  : 0.875rem;
+  font-weight: 400;
+}
+
+.st-table thead tr.st-table__filters>th:focus-within {
+  box-shadow: inset 0 0 0 var(--border-width-st) var(--st-form-active);
+}
+
+.st-data-table__scroll {
+  position: relative;
+}
+
+.st-table.st-table--fill-body {
+  min-height: 100%;
+}
+
+.st-table.st-table--fill-body tbody {
+  height: 100%;
+}
+
+.st-table tbody {
+  vertical-align: top;
+}
+
+.st-table tr.st-table__body-fill>td {
+  height       : 100%;
+  padding      : 0;
+  border-bottom: 0;
+  background   : var(--st-table-row-background);
+}
+
+.st-table tr.st-table__body-fill--empty>td {
+  vertical-align: middle;
+}
+
+.st-table__empty {
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  box-sizing     : border-box;
+  min-height     : 100%;
+  padding        : 2.5rem 0.75rem;
+  text-align     : center;
+  font-size      : 0.875rem;
+  color          : var(--st-text-icon-secondary);
+}
+
+.st-table__loading-layer {
+  position       : absolute;
+  left           : 0;
+  right          : 0;
+  bottom         : 0;
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  background     : var(--st-loader-scrim, rgb(15 17 21 / 0.45));
+  pointer-events : auto;
+}
+
+.st-table__loading-progress {
+  position        : absolute;
+  top             : 0;
+  left            : 0;
+  width           : 100%;
+  margin          : 0;
+  pointer-events  : none;
+  background-color: var(--st-table-loading-progress-track, var(--st-background-fill-primary));
+}
+
+.st-table__loading-progress::-webkit-progress-bar {
+  background-color: var(--st-table-loading-progress-track, var(--st-background-fill-primary));
+}
+
+.st-table__loading-progress:indeterminate {
+  background-image: linear-gradient(to right,
+      var(--st-table-loading-progress-track, var(--st-background-fill-primary)) 0 45%,
+      var(--st-status-info-primary-default) 45% 55%,
+      var(--st-table-loading-progress-track, var(--st-background-fill-primary)) 55% 100%);
+}
+
+.st-table__loading-message {
+  color    : var(--st-text-icon-secondary);
+  font-size: 0.875rem;
+}
+
+.st-table tbody[data-loading]>tr:not(.st-table__body-fill)>td {
+  opacity: 0.3;
+}
+
+.st-table__filter {
+  display    : flex;
+  align-items: center;
+  min-height : 2rem;
+  padding    : 0 0.25rem 0 0.75rem;
+  gap        : 0.25rem;
+}
+
+.st-table__filter-control {
+  flex      : 1 1 auto;
+  min-width : 0;
+  border    : 0;
+  padding   : 0;
+  background: transparent;
+  color     : inherit;
+  font      : inherit;
+  outline   : none;
+}
+
+.st-table__filter-control::placeholder {
+  color  : var(--st-text-icon-tertiary);
+  opacity: 1;
+}
+
+.st-table__filter-date-mask {
+  font                : inherit;
+  letter-spacing      : inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-table__filter-control.st-date-field__input--masked {
+  font-variant-numeric: tabular-nums;
+}
+
+.st-table__filter-trailing {
+  display    : inline-flex;
+  flex       : 0 0 auto;
+  align-items: center;
+  color      : var(--st-text-icon-tertiary);
+}
+
+.st-table tbody td {
+  background: var(--st-table-row-background);
+}
+
+.st-table [data-pinned='start'],
+.st-table [data-pinned='end'] {
+  position  : sticky;
+  z-index   : 1;
+  background: var(--st-table-row-background);
+}
+
+.st-table thead [data-pinned='start'],
+.st-table thead [data-pinned='end'] {
+  z-index   : 3;
+  background: var(--st-table-fill-header-default);
+}
+
+.st-table [data-pinned='end'] {
+  border-inline-start: var(--border-width-st) solid var(--st-background-stroke);
+}
+
+.st-table[data-resizable='true'] {
+  table-layout: fixed;
+}
+
+.st-table__resize {
+  position    : absolute;
+  top         : 0;
+  right       : 0;
+  width       : 4px;
+  height      : 100%;
+  padding     : 0;
+  border      : 0;
+  background  : transparent;
+  cursor      : col-resize;
+  touch-action: none;
+  user-select : none;
+}
+
+.st-table__resize:hover,
+.st-table__resize[data-active='true'] {
+  background: var(--st-form-active);
+}
+
+.st-table tbody tr:not(.st-table__body-fill):hover>td {
+  background: var(--st-row-hover);
+}
+
+.st-table tbody tr:not(.st-table__body-fill)[data-selected='true']>td,
+.st-table tbody tr:not(.st-table__body-fill)[data-active='true']>td {
+  background: var(--st-row-selected);
+}
+
+.st-table tbody tr:not(.st-table__body-fill)[data-selected='true']>td:first-child,
+.st-table tbody tr:not(.st-table__body-fill)[data-active='true']>td:first-child {
+  box-shadow: inset var(--st-row-accent-width) 0 0 0 var(--st-row-accent);
+}
+
+.st-table tbody tr:not(.st-table__body-fill)[data-selected='true']:hover>td,
+.st-table tbody tr:not(.st-table__body-fill)[data-active='true']:hover>td {
+  background: var(--st-row-selected);
+}
+
+.st-table tfoot td,
+.st-table tfoot th {
+  border-top   : var(--border-width-st) solid var(--st-background-stroke);
+  border-bottom: 0;
+  font-weight  : 500;
+}
+
+.st-table .st-table__numeric {
+  text-align          : right;
+  font-variant-numeric: tabular-nums;
+  white-space         : nowrap;
+}

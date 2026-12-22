@@ -1,0 +1,36 @@
+{
+  "name": "@snap-tech/ui",
+  "version": "1.0.0-rc.1",
+  "description": "Angular UI primitives, Signal Forms fields, Tailwind v4 theme and tokens",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmitriy-sokolov/snap-tech-ui.git"
+  },
+  "homepage": "https://github.com/dmitriy-sokolov/snap-tech-ui#readme",
+  "bugs": {
+    "url": "https://github.com/dmitriy-sokolov/snap-tech-ui/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    "./theme.css": "./theme/theme.css",
+    "./theme/*": "./theme/*",
+    "./i18n/*": "./i18n/*"
+  },
+  "peerDependencies": {
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@snap-tech/i18n": "^1.0.0-rc.1",
+    "rxjs": "^7.8.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

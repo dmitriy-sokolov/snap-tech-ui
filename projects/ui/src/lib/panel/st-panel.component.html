@@ -1,0 +1,33 @@
+@if (showHeader()) {
+  <header class="st-panel__header">
+    <div class="st-panel__header-row">
+      @if (hasLeading()) {
+        <div class="st-panel__header-leading">
+          <ng-content select="[stPanelHeaderLeading]" />
+        </div>
+      }
+      @if (hasTitleBlock()) {
+        <div class="st-panel__header-main">
+          @if (hasHeading()) {
+            @if (title(); as heading) {
+              <span class="st-panel__title">{{ heading }}</span>
+            } @else {
+              <ng-content select="[stPanelHeaderMain]" />
+            }
+          }
+          @if (subtitle(); as sub) {
+            <p class="st-panel__subtitle" [attr.title]="sub">{{ sub }}</p>
+          }
+        </div>
+      }
+      @if (hasActions()) {
+        <div class="st-panel__header-actions">
+          <ng-content select="[stPanelHeaderActions]" />
+        </div>
+      }
+    </div>
+  </header>
+}
+<div [class]="bodyClass()">
+  <ng-content />
+</div>

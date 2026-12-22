@@ -1,0 +1,64 @@
+<st-field-shell
+  #shell
+  [label]="label()"
+  [controlId]="controlId"
+  [floated]="floated()"
+  [required]="required()"
+  [size]="size()"
+  [feedback]="feedback()"
+>
+  <button
+    type="button"
+    role="combobox"
+    class="block min-h-5 w-full truncate bg-transparent text-left text-st-text-primary outline-none disabled:cursor-not-allowed disabled:opacity-50"
+    aria-haspopup="listbox"
+    [class.text-sm]="size() === 'm'"
+    [class.text-xs]="size() === 's'"
+    [id]="controlId"
+    [disabled]="state().disabled()"
+    [attr.aria-expanded]="dropdown.open()"
+    [attr.aria-controls]="listId"
+    [attr.aria-activedescendant]="navigator.activeIndex() >= 0 && dropdown.open() ? listId + '-option-' + navigator.activeIndex() : null"
+    [attr.aria-invalid]="ariaInvalid() ? true : null"
+    [attr.aria-describedby]="feedback() ? feedbackId : null"
+    (click)="toggle()"
+    (keydown)="navigator.keydown($event)"
+    (blur)="state().markAsTouched()"
+  >
+    {{ selectedLabel() }}
+  </button>
+
+  @if (showClear()) {
+    <button stFieldActions [attr.aria-label]="clearAriaLabel()" (click)="clear()">
+      <st-kit-icon name="xmark" [size]="shell.iconSize()" />
+    </button>
+  }
+  <button
+    type="button"
+    stFieldActions
+    class="inline-flex size-7 items-center justify-center text-st-text-secondary disabled:cursor-not-allowed disabled:opacity-50"
+    tabindex="-1"
+    aria-hidden="true"
+    [disabled]="state().disabled()"
+    (mousedown)="$event.preventDefault()"
+    (click)="toggle()"
+  >
+    <st-kit-icon
+      name="chevron-left"
+      [size]="shell.iconSize()"
+      [class]="dropdown.open() ? 'rotate-90' : '-rotate-90'"
+    />
+  </button>
+</st-field-shell>
+
+<st-listbox
+  [listId]="listId"
+  [anchorName]="shell.anchorName()"
+  [options]="options()"
+  [selected]="selectedValues()"
+  [multiple]="true"
+  [open]="dropdown.open()"
+  [activeIndex]="navigator.activeIndex()"
+  (pick)="toggleOption($event)"
+  (hover)="navigator.hover($event)"
+/>

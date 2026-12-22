@@ -1,0 +1,52 @@
+/**
+ * Breadcrumbs (@snap-tech/ui). Last item is the current page.
+ */
+.st-breadcrumbs {
+  display    : flex;
+  min-width  : 0;
+  flex-wrap  : wrap;
+  align-items: center;
+  gap        : 0.25rem;
+  margin     : 0;
+  padding    : 0;
+  list-style : none;
+}
+
+.st-breadcrumbs__item {
+  display    : inline-flex;
+  min-width  : 0;
+  align-items: center;
+  gap        : 0.25rem;
+}
+
+.st-breadcrumbs__item:not(:last-child)::after {
+  content: '/';
+  color  : var(--st-text-icon-tertiary);
+}
+
+.st-breadcrumbs__link,
+.st-breadcrumbs__current {
+  min-width    : 0;
+  overflow     : hidden;
+  font-size    : 0.875rem;
+  font-weight  : 600;
+  line-height  : 1.25rem;
+  text-overflow: ellipsis;
+  white-space  : nowrap;
+}
+
+.st-breadcrumbs__link {
+  padding    : 0;
+  border     : 0;
+  background : transparent;
+  color      : var(--st-text-icon-secondary);
+  cursor     : pointer;
+}
+
+.st-breadcrumbs__link:hover {
+  color: var(--st-text-icon-primary);
+}
+
+.st-breadcrumbs__current {
+  color: var(--st-text-icon-primary);
+}

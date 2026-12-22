@@ -1,0 +1,38 @@
+/**
+ * Modal dialog (@snap-tech/ui). Native <dialog> + showModal(): top layer, no z-index.
+ */
+.st-dialog {
+  width        : min(28rem, calc(100vw - 2rem));
+  max-height   : calc(100vh - 2rem);
+  margin       : auto;
+  padding      : 0;
+  border       : 0;
+  border-radius: var(--radius-st-panel);
+  background   : transparent;
+  color        : var(--st-text-icon-primary);
+  box-shadow   : var(--shadow-st-toast);
+  box-sizing   : border-box;
+}
+
+.st-dialog::backdrop {
+  background: var(--st-loader-scrim, rgb(15 17 21 / 0.45));
+}
+
+.st-dialog__content {
+  display       : flex;
+  flex-direction: column;
+  gap           : 1rem;
+}
+
+.st-dialog__body {
+  min-width  : 0;
+  font-size  : 0.875rem;
+  line-height: 1.25rem;
+  color      : var(--st-text-icon-secondary);
+}
+
+.st-dialog__actions {
+  display        : flex;
+  justify-content: flex-end;
+  gap            : 0.5rem;
+}

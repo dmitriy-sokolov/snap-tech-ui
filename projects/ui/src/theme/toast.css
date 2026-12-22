@@ -1,0 +1,91 @@
+/**
+ * Toast stack (@snap-tech/ui). Single popover host, top layer — no z-index.
+ */
+.st-toast-popover {
+  position  : fixed;
+  top       : 1rem;
+  right     : 1rem;
+  margin    : 0;
+  padding   : 0;
+  border    : none;
+  background: transparent;
+  max-width : min(24rem, calc(100vw - 2rem));
+  max-height: min(24rem, calc(100vh - 2rem));
+  overflow  : auto;
+  box-sizing: border-box;
+}
+
+.st-toast-popover:popover-open {
+  opacity: 1;
+}
+
+.st-toast-popover:not(:popover-open) {
+  opacity       : 0;
+  pointer-events: none;
+}
+
+.st-toast-stack {
+  display       : flex;
+  flex-direction: column;
+  gap           : 0.5rem;
+}
+
+.st-toast-item {
+  display      : flex;
+  align-items  : flex-start;
+  gap          : 0.5rem;
+  padding      : 0.625rem 0.75rem;
+  border-radius: var(--radius-st-control);
+  border       : var(--border-width-st) solid var(--st-form-stroke-default);
+  background   : var(--st-form-fill-default);
+  color        : var(--st-text-icon-primary);
+  box-shadow   : var(--shadow-st-toast);
+  font-size    : 0.875rem;
+  line-height  : 1.4;
+}
+
+.st-toast-item[data-kind='error'] {
+  border-color: var(--st-status-alarm-stroke-default, var(--st-form-stroke-default));
+}
+
+.st-toast-item[data-kind='success'] {
+  border-color: var(--st-status-success-stroke-default, var(--st-form-stroke-default));
+}
+
+.st-toast-item[data-kind='warning'] {
+  border-color: var(--st-status-warning-stroke-default, var(--st-form-stroke-default));
+}
+
+.st-toast-title {
+  margin     : 0 0 0.125rem;
+  font-size  : 0.75rem;
+  font-weight: 600;
+  color      : var(--st-text-icon-secondary);
+}
+
+.st-toast-message {
+  margin: 0;
+}
+
+.st-toast-dismiss {
+  flex-shrink  : 0;
+  margin       : -0.125rem -0.25rem 0 0;
+  padding      : 0.125rem 0.375rem;
+  border       : none;
+  border-radius: var(--radius-st-control);
+  background   : transparent;
+  color        : var(--st-text-icon-secondary);
+  font-size    : 1rem;
+  line-height  : 1;
+  cursor       : pointer;
+}
+
+.st-toast-dismiss:hover {
+  background: var(--st-button-ghost-hover);
+  color     : var(--st-text-icon-primary);
+}
+
+.st-toast-dismiss:focus-visible {
+  outline       : var(--outline-width-st) solid var(--st-background-stroke-focus);
+  outline-offset: 0;
+}

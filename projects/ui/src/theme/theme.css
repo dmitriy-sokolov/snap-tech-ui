@@ -1,0 +1,91 @@
+/**
+ * @snap-tech/ui theme — Prizm v3 palette & semantics (values only).
+ * Source: https://github.com/zyfra/Prizm (MIT) libs/theme/src/styles/theme/
+ * Docs: https://prizm.site/guidelines/colors · https://prizmds.gitbook.io/documentation/guidelines/colors
+ */
+@import './prizm-palette-primitives.css';
+@import './prizm-palette-active.css';
+@import './prizm-semantics.css';
+@import './kit-tokens.css';
+@import './scrollbar.css';
+@import './popover.css';
+@import './progress.css';
+@import './loader.css';
+@import './skeleton.css';
+@import './dialog.css';
+@import './toast.css';
+@import './panel.css';
+@import './splitter.css';
+@import './checkbox.css';
+@import './field.css';
+@import './listbox.css';
+@import './calendar.css';
+@import './table.css';
+@import './tabs.css';
+@import './tree.css';
+@import './tooltip.css';
+@import './breadcrumbs.css';
+@import './file-upload.css';
+
+@theme {
+  --border-width-st  : 1px;
+  --radius-st-control: max(2px, 0.125rem);
+  --radius-st-panel  : max(2px, 0.125rem);
+  --radius-st-full   : 9999px;
+
+  --spacing-st-splitter-gutter : max(0.5rem, 8px);
+  --spacing-st-panel-header-min: max(3rem, 48px);
+  --spacing-st-button-s-height : max(1.5rem, 24px);
+  --spacing-st-button-s-icon   : max(1.5rem, 24px);
+  --spacing-st-button-xm-height: max(2.25rem, 36px);
+  --spacing-st-button-xm-icon  : max(2.25rem, 36px);
+  --spacing-st-button-m-icon   : max(2rem, 32px);
+
+  --outline-width-st : max(2px, 0.125rem);
+  --outline-offset-st: var(--border-width-st);
+
+  --shadow-st-popover: 0 max(2px, 0.125rem) max(4px, 0.25rem) 0 var(--st-shadow-color);
+  --shadow-st-toast  : 0 max(2px, 0.125rem) max(8px, 0.5rem) 0 var(--st-shadow-color);
+
+  --color-st-text-primary  : var(--st-text-icon-primary);
+  --color-st-text-secondary: var(--st-text-icon-secondary);
+  --color-st-text-tertiary : var(--st-text-icon-tertiary);
+  --color-st-text-reverse  : var(--st-text-icon-reverse);
+  /** Text on saturated fills (primary/success/warning filled buttons). */
+  --color-st-text-on-solid : var(--st-text-icon-exception);
+  --color-st-text-link     : var(--st-text-icon-link);
+
+  --color-st-bg-page     : var(--st-background-fill-secondary);
+  --color-st-bg-primary  : var(--st-background-fill-primary);
+  --color-st-bg-panel    : var(--st-background-fill-panel);
+  --color-st-border      : var(--st-background-stroke);
+  --color-st-border-focus: var(--st-background-stroke-focus);
+
+  --color-st-button-primary         : var(--st-button-primary-solid-default);
+  --color-st-button-primary-hover   : var(--st-button-primary-solid-hover);
+  --color-st-button-primary-active  : var(--st-button-primary-solid-active);
+  --color-st-button-secondary       : var(--st-button-secondary-solid-default);
+  --color-st-button-secondary-hover : var(--st-button-secondary-solid-hover);
+  --color-st-button-secondary-active: var(--st-button-secondary-solid-active);
+  --color-st-button-ghost-hover     : var(--st-button-ghost-hover);
+  --color-st-button-disabled        : var(--st-button-disable);
+
+  --color-st-form-fill        : var(--st-form-fill-default);
+  --color-st-form-stroke      : var(--st-form-stroke-default);
+  --color-st-form-stroke-hover: var(--st-form-stroke-hover);
+  --color-st-form-active      : var(--st-form-active);
+
+  --color-st-status-info         : var(--st-status-info-primary-default);
+  --color-st-status-info-bg      : var(--st-status-info-secondary-default);
+  --color-st-status-success      : var(--st-status-success-primary-default);
+  --color-st-status-success-hover: var(--st-status-success-primary-hover);
+  --color-st-status-success-bg   : var(--st-status-success-secondary-default);
+  --color-st-status-attention    : var(--st-status-attention-primary-default);
+  --color-st-status-attention-bg : var(--st-status-attention-secondary-default);
+  --color-st-status-warning      : var(--st-status-warning-primary-default);
+  --color-st-status-warning-hover: var(--st-status-warning-primary-hover);
+  --color-st-status-warning-bg   : var(--st-status-warning-secondary-default);
+  --color-st-status-alarm        : var(--st-status-alarm-primary-default);
+  --color-st-status-alarm-hover  : var(--st-status-alarm-primary-hover);
+  --color-st-status-alarm-bg     : var(--st-status-alarm-secondary-default);
+}
