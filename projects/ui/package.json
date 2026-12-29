@@ -1,6 +1,6 @@
 {
   "name": "@snap-tech/ui",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0-rc.3",
   "description": "Angular UI primitives, Signal Forms fields, Tailwind v4 theme and tokens",
   "license": "MIT",
   "repository": {
