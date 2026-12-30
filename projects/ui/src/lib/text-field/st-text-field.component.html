@@ -33,6 +33,7 @@
 
   @if (showClear()) {
     <button
+      type="button"
       stFieldActions
       [attr.aria-label]="clearAriaLabel()"
       (click)="clearValue($event)"

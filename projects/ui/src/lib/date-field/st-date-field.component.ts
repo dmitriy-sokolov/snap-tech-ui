@@ -23,11 +23,15 @@ import { StKitIcon } from '../icon/st-kit-icon.component';
 import { StDropdown } from '../listbox/st-dropdown.directive';
 import type { StFieldMessageInput } from '../text-field/st-field-message.util';
 import {
-  backspaceDateText,
+  applyDateMaskInput,
+  backspaceDateMask,
+  type DateMaskEditResult,
+  dateMaskTemplate,
+  deleteDateMask,
   expandDateEditMask,
   focusDateFieldEditCaret,
   formatDateText,
-  maskDateText,
+  insertDateMaskDigits,
   parseDateText,
   splitDateFieldHintParts,
   startOfDay,
@@ -99,10 +103,15 @@ export class StDateField {
   protected readonly editDisplay = computed(() => {
     const withTime = this.withTime();
     const typed = this.typed();
-    const value = this.value();
-    const formatted = value ? formatDateText(value, withTime) : '';
-    const raw = typed === null ? formatted : typed;
-    return this.showFormatHint() ? expandDateEditMask(raw, withTime) : raw;
+    let display: string;
+    if (typed === null) {
+      const value = this.value();
+      const formatted = value ? formatDateText(value, withTime) : '';
+      display = this.showFormatHint() ? expandDateEditMask(formatted, withTime) : formatted;
+    } else {
+      display = typed;
+    }
+    return display;
   });
   protected readonly hintParts = computed(() => splitDateFieldHintParts(this.editDisplay()));
 
@@ -174,7 +183,9 @@ export class StDateField {
 
   protected onEditInput(event: Event): void {
     const element = event.target as HTMLInputElement;
-    this.syncEditInput(maskDateText(element.value.replace(/_/g, ''), this.withTime()));
+    const template = dateMaskTemplate(this.withTime());
+    const caretAfter = element.selectionStart ?? element.value.length;
+    this.applyMaskResult(applyDateMaskInput(this.editSlotDraft(), element.value, template, caretAfter));
   }
 
   protected onEditBlur(): void {
@@ -202,12 +213,11 @@ export class StDateField {
     } else if (event.key === 'Enter') {
       event.preventDefault();
       this.commitEditAndExit();
-    } else if (event.key === 'Backspace') {
-      event.preventDefault();
-      this.syncEditInput(backspaceDateText(this.editMaskedDraft(), this.withTime()));
     } else if (event.key === 'ArrowDown' && !this.dropdown.open()) {
       event.preventDefault();
       this.openCalendar();
+    } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+      this.handleMaskKeydown(event);
     }
   }
 
@@ -269,26 +279,52 @@ export class StDateField {
     }
   }
 
-  private syncEditInput(masked: string): void {
+  private handleMaskKeydown(event: KeyboardEvent): void {
     const element = this.input()?.nativeElement;
     if (element) {
-      const withTime = this.withTime();
-      const expanded = expandDateEditMask(masked, withTime);
-      element.value = expanded;
-      focusDateFieldEditCaret(element, expanded);
-      this.typed.set(masked);
+      const template = dateMaskTemplate(this.withTime());
+      const current = this.editSlotDraft();
+      const start = element.selectionStart ?? current.length;
+      const end = element.selectionEnd ?? start;
+      if (event.key === 'Backspace') {
+        event.preventDefault();
+        this.applyMaskResult(backspaceDateMask(current, template, start, end));
+      } else if (event.key === 'Delete') {
+        event.preventDefault();
+        this.applyMaskResult(deleteDateMask(current, template, start, end));
+      } else if (/^\d$/.test(event.key)) {
+        event.preventDefault();
+        this.applyMaskResult(insertDateMaskDigits(current, template, start, end, event.key));
+      } else if (event.key.length === 1) {
+        event.preventDefault();
+      }
     }
   }
 
-  private editMaskedDraft(): string {
+  private applyMaskResult(result: DateMaskEditResult): void {
+    const element = this.input()?.nativeElement;
+    if (element) {
+      element.value = result.value;
+      element.setSelectionRange(result.caret, result.caret);
+      this.typed.set(result.value);
+    }
+  }
+
+  private editSlotDraft(): string {
     const typed = this.typed();
-    const value = this.value();
-    const formatted = value ? formatDateText(value, this.withTime()) : '';
-    return typed === null ? formatted : typed;
+    let draft: string;
+    if (typed === null) {
+      const withTime = this.withTime();
+      const value = this.value();
+      draft = expandDateEditMask(value ? formatDateText(value, withTime) : '', withTime);
+    } else {
+      draft = typed;
+    }
+    return draft;
   }
 
   private editTextForParse(): string {
-    return this.editMaskedDraft();
+    return this.editSlotDraft();
   }
 
   private commitValue(date: Date | null): void {

@@ -32,6 +32,203 @@ const dateEditTemplate = (withTime: boolean): readonly string[] =>
     ? ['_', '_', '.', '_', '_', '.', '_', '_', '_', '_', ' ', '_', '_', ':', '_', '_']
     : ['_', '_', '.', '_', '_', '.', '_', '_', '_', '_'];
 
+export const dateMaskTemplate = (withTime: boolean): string =>
+  withTime ? '__.__.____ __:__' : '__.__.____';
+
+export const dateRangeMaskTemplate = (withTime: boolean): string => {
+  const side = dateMaskTemplate(withTime);
+  return `${side}${DATE_RANGE_SEPARATOR}${side}`;
+};
+
+export interface DateMaskEditResult {
+  value: string;
+  caret: number;
+}
+
+const nextSlotIndex = (template: string, from: number): number => {
+  let index = Math.max(0, from);
+  while (index < template.length && template[index] !== '_') {
+    index++;
+  }
+  return index;
+};
+
+const prevSlotIndex = (template: string, before: number): number => {
+  let index = Math.min(template.length, before) - 1;
+  while (index >= 0 && template[index] !== '_') {
+    index--;
+  }
+  return index;
+};
+
+const normalizeMaskValue = (current: string, template: string): string[] =>
+  Array.from({ length: template.length }, (_, index) => {
+    const slot = template[index];
+    const char = current[index];
+    let normalized = slot;
+    if (slot === '_') {
+      normalized = char !== undefined && /\d/.test(char) ? char : '_';
+    }
+    return normalized;
+  });
+
+const clearMaskRange = (
+  chars: string[],
+  template: string,
+  start: number,
+  end: number
+): number | null => {
+  let firstCleared: number | null = null;
+  for (let index = start; index < end; index++) {
+    if (template[index] === '_') {
+      chars[index] = '_';
+      if (firstCleared === null) {
+        firstCleared = index;
+      }
+    }
+  }
+  return firstCleared;
+};
+
+/**
+ * Overwrites digit slots in a fixed mask template starting at `selectionStart`.
+ * When a range is selected (`selectionStart < selectionEnd`), clears all digit slots
+ * in the selection first without shifting digits outside it.
+ */
+export const insertDateMaskDigits = (
+  current: string,
+  template: string,
+  selectionStart: number,
+  selectionEnd: number,
+  rawDigits: string
+): DateMaskEditResult => {
+  const chars = normalizeMaskValue(current, template);
+  const start = Math.max(0, Math.min(selectionStart, template.length));
+  const end = Math.max(start, Math.min(selectionEnd, template.length));
+  const firstCleared = start < end ? clearMaskRange(chars, template, start, end) : null;
+  const digits = rawDigits.replace(/\D/g, '');
+
+  let caret: number;
+  if (digits.length === 0) {
+    caret = firstCleared ?? start;
+  } else {
+    let pos = nextSlotIndex(template, start);
+    for (const digit of digits) {
+      if (pos >= template.length) {
+        break;
+      }
+      chars[pos] = digit;
+      pos = nextSlotIndex(template, pos + 1);
+    }
+    caret = pos;
+  }
+  return { value: chars.join(''), caret };
+};
+
+/** Clears the selected digit slots, or the nearest digit slot before the caret. */
+export const backspaceDateMask = (
+  current: string,
+  template: string,
+  selectionStart: number,
+  selectionEnd: number
+): DateMaskEditResult => {
+  const chars = normalizeMaskValue(current, template);
+  const start = Math.max(0, Math.min(selectionStart, template.length));
+  const end = Math.max(start, Math.min(selectionEnd, template.length));
+
+  let caret: number;
+  if (start < end) {
+    const firstCleared = clearMaskRange(chars, template, start, end);
+    caret = firstCleared ?? start;
+  } else {
+    const pos = prevSlotIndex(template, start);
+    if (pos === -1) {
+      caret = 0;
+    } else {
+      chars[pos] = '_';
+      caret = pos;
+    }
+  }
+  return { value: chars.join(''), caret };
+};
+
+/** Clears the selected digit slots, or the nearest digit slot at or after the caret. */
+export const deleteDateMask = (
+  current: string,
+  template: string,
+  selectionStart: number,
+  selectionEnd: number
+): DateMaskEditResult => {
+  const chars = normalizeMaskValue(current, template);
+  const start = Math.max(0, Math.min(selectionStart, template.length));
+  const end = Math.max(start, Math.min(selectionEnd, template.length));
+
+  let caret: number;
+  if (start < end) {
+    const firstCleared = clearMaskRange(chars, template, start, end);
+    caret = firstCleared ?? start;
+  } else {
+    const pos = nextSlotIndex(template, start);
+    if (pos >= template.length) {
+      caret = template.length;
+    } else {
+      chars[pos] = '_';
+      caret = pos;
+    }
+  }
+  return { value: chars.join(''), caret };
+};
+
+export interface ApplyDateMaskInputOptions {
+  isRange?: boolean;
+  withTime?: boolean;
+}
+
+/**
+ * Reconciles a browser `input` event (paste, cut, mobile IME, synthetic input) against the
+ * previous slot-mask value, preserving untouched slots outside the edited region.
+ */
+export const applyDateMaskInput = (
+  previous: string,
+  raw: string,
+  template: string,
+  caretAfter: number,
+  options?: ApplyDateMaskInputOptions
+): DateMaskEditResult => {
+  let result: DateMaskEditResult;
+  if (options?.isRange && raw.includes(DATE_RANGE_SEPARATOR) && !raw.includes('_')) {
+    const withTime = options.withTime ?? false;
+    const masked = maskDateRangeText(raw, withTime);
+    result = {
+      value: expandDateRangeEditMask(masked, withTime),
+      caret: dateRangeFieldEditCaretIndex(masked, withTime),
+    };
+  } else {
+    const prev = normalizeMaskValue(previous, template).join('');
+    const clampedCaret = Math.max(0, Math.min(caretAfter, raw.length));
+    let prefix = 0;
+    while (prefix < clampedCaret && prefix < prev.length && prev[prefix] === raw[prefix]) {
+      prefix++;
+    }
+    let suffix = 0;
+    const maxSuffix = Math.min(prev.length - prefix, raw.length - clampedCaret);
+    while (
+      suffix < maxSuffix
+      && prev[prev.length - 1 - suffix] === raw[raw.length - 1 - suffix]
+    ) {
+      suffix++;
+    }
+    const start = prefix;
+    const end = prev.length - suffix;
+    const inserted = raw.slice(prefix, raw.length - suffix);
+    result =
+      inserted === '' && start < end
+        ? backspaceDateMask(prev, template, start, end)
+        : insertDateMaskDigits(prev, template, start, end, inserted);
+  }
+  return result;
+};
+
 /** Fills `дд.мм.гггг[ чч:мм]` with `_` where digits are still missing (visible edit mask). */
 export const expandDateEditMask = (text: string, withTime: boolean): string => {
   const digits = text.replace(/\D/g, '').slice(0, dateDigits(withTime));
@@ -277,6 +474,8 @@ export interface ParsedDateRangeSides {
   to: Date | null;
 }
 
+const isEmptyDateMaskSide = (side: string): boolean => /^[_.\s:]*$/.test(side);
+
 /** Parses a range string; either side may be absent. Returns null only when nothing valid was parsed. */
 export const parseDateRangeText = (text: string, withTime: boolean): ParsedDateRangeSides | null => {
   const trimmed = text.trim();
@@ -287,16 +486,20 @@ export const parseDateRangeText = (text: string, withTime: boolean): ParsedDateR
     const parts = trimmed.split(/\s*[—–-]\s*/);
     const left = parts[0]?.trim() ?? '';
     const right = parts[1]?.trim() ?? '';
-    const from = left === '' ? null : parseDateText(left, withTime);
-    const to = right === '' ? null : parseDateText(right, withTime);
-    if (left !== '' && from === null) {
-      parsed = null;
-    } else if (right !== '' && to === null) {
-      parsed = null;
-    } else if (from === null && to === null) {
-      parsed = null;
+    const leftEmpty = isEmptyDateMaskSide(left);
+    const rightEmpty = isEmptyDateMaskSide(right);
+    if (leftEmpty && rightEmpty) {
+      parsed = { from: null, to: null };
     } else {
-      parsed = normalizeDateRangeSides({ from, to });
+      const from = leftEmpty ? null : parseDateText(left, withTime);
+      const to = rightEmpty ? null : parseDateText(right, withTime);
+      if (!leftEmpty && from === null) {
+        parsed = null;
+      } else if (!rightEmpty && to === null) {
+        parsed = null;
+      } else {
+        parsed = normalizeDateRangeSides({ from, to });
+      }
     }
   }
   return parsed;

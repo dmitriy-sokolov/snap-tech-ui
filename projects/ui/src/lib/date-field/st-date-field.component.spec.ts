@@ -280,6 +280,63 @@ describe('StDateField', () => {
     expect(input().value).toBe('01.11.2026 1_:__');
   });
 
+  it('replaces a selected day via keydown without shifting the rest of the date and time', async () => {
+    const { fixture, model, enterEdit, input } = await create(new Date(2026, 11, 14, 10, 0), {
+      withTime: true,
+    });
+
+    await enterEdit();
+    const element = input();
+    element.setSelectionRange(0, 2);
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true, cancelable: true }));
+    expect(element.value).toBe('1_.12.2026 10:00');
+    expect(element.selectionStart).toBe(1);
+
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true, cancelable: true }));
+    expect(element.value).toBe('12.12.2026 10:00');
+    expect(element.selectionStart).toBe(3);
+
+    element.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+
+    expect(model().at).toEqual(new Date(2026, 11, 12, 10, 0));
+  });
+
+  it('replaces the whole selected date while preserving time', async () => {
+    const { fixture, model, enterEdit, input } = await create(new Date(2026, 11, 14, 10, 0), {
+      withTime: true,
+    });
+
+    await enterEdit();
+    const element = input();
+    element.setSelectionRange(0, 10);
+    for (const digit of '05012027') {
+      element.dispatchEvent(new KeyboardEvent('keydown', { key: digit, bubbles: true, cancelable: true }));
+    }
+    expect(element.value).toBe('05.01.2027 10:00');
+
+    element.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+
+    expect(model().at).toEqual(new Date(2027, 0, 5, 10, 0));
+  });
+
+  it('clears a selected segment on Backspace and a slot under the caret on Delete', async () => {
+    const { enterEdit, input } = await create(new Date(2026, 11, 14, 10, 0), { withTime: true });
+
+    await enterEdit();
+    const element = input();
+    element.setSelectionRange(0, 2);
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
+    expect(element.value).toBe('__.12.2026 10:00');
+    expect(element.selectionStart).toBe(0);
+
+    element.setSelectionRange(3, 3);
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true }));
+    expect(element.value).toBe('__._2.2026 10:00');
+    expect(element.selectionStart).toBe(3);
+  });
+
   it('clears the value only when clearable', async () => {
     const plain = await create(new Date(2026, 9, 19));
     expect(plain.root.querySelector('button[aria-label="Очистить"]')).toBeNull();
@@ -290,5 +347,13 @@ describe('StDateField', () => {
 
     expect(model().at).toBeNull();
     expect(view().querySelector('.text-st-text-tertiary')?.textContent?.trim()).toBe('Дата');
+  });
+
+  it('marks trailing action buttons as type="button" so they do not submit an enclosing form', async () => {
+    const { root, opener } = await create(new Date(2026, 9, 19), { clearable: true });
+    const clear = root.querySelector('button[aria-label="Очистить"]') as HTMLButtonElement;
+
+    expect(opener.getAttribute('type')).toBe('button');
+    expect(clear.getAttribute('type')).toBe('button');
   });
 });

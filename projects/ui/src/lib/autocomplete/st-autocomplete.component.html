@@ -31,7 +31,7 @@
   />
 
   @if (showClear()) {
-    <button stFieldActions [attr.aria-label]="clearAriaLabel()" (click)="clear()">
+    <button type="button" stFieldActions [attr.aria-label]="clearAriaLabel()" (click)="clear()">
       <st-kit-icon name="xmark" [size]="shell.iconSize()" />
     </button>
   }

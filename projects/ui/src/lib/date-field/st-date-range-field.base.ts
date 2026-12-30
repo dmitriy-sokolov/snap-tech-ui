@@ -19,12 +19,16 @@ import { createFieldState } from '../field-shell/st-field-state.util';
 import { ST_KIT_I18N_KEYS } from '../i18n/kit-i18n.keys';
 import { StDropdown } from '../listbox/st-dropdown.directive';
 import {
-  backspaceDateRangeText,
+  applyDateMaskInput,
+  backspaceDateMask,
+  type DateMaskEditResult,
+  dateRangeMaskTemplate,
+  deleteDateMask,
   expandDateRangeEditMask,
   focusDateFieldEditCaret,
   formatDateRangeEditText,
   formatDateText,
-  maskDateRangeText,
+  insertDateMaskDigits,
   normalizeDateRangeSides,
   parseDateRangeText,
   splitDateFieldHintParts,
@@ -105,8 +109,14 @@ export abstract class StDateRangeFieldBase {
   protected readonly editDisplay = computed(() => {
     const withTime = this.withTime();
     const typed = this.typed();
-    const raw = typed === null ? formatDateRangeEditText(this.value(), withTime) : typed;
-    return this.showFormatHint() ? expandDateRangeEditMask(raw, withTime) : raw;
+    let display: string;
+    if (typed === null) {
+      const raw = formatDateRangeEditText(this.value(), withTime);
+      display = this.showFormatHint() ? expandDateRangeEditMask(raw, withTime) : raw;
+    } else {
+      display = typed;
+    }
+    return display;
   });
   protected readonly hintParts = computed(() => splitDateFieldHintParts(this.editDisplay()));
 
@@ -202,7 +212,15 @@ export abstract class StDateRangeFieldBase {
 
   protected onEditInput(event: Event): void {
     const element = event.target as HTMLInputElement;
-    this.syncEditInput(maskDateRangeText(element.value.replace(/_/g, ''), this.withTime()));
+    const withTime = this.withTime();
+    const template = dateRangeMaskTemplate(withTime);
+    const caretAfter = element.selectionStart ?? element.value.length;
+    this.applyMaskResult(
+      applyDateMaskInput(this.editSlotDraft(), element.value, template, caretAfter, {
+        isRange: true,
+        withTime,
+      })
+    );
   }
 
   protected onEditBlur(): void {
@@ -230,12 +248,11 @@ export abstract class StDateRangeFieldBase {
     } else if (event.key === 'Enter') {
       event.preventDefault();
       this.commitEditAndExit();
-    } else if (event.key === 'Backspace') {
-      event.preventDefault();
-      this.syncEditInput(backspaceDateRangeText(this.editMaskedDraft(), this.withTime()));
     } else if (event.key === 'ArrowDown' && !this.dropdown.open()) {
       event.preventDefault();
       this.openCalendar();
+    } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+      this.handleMaskKeydown(event);
     }
   }
 
@@ -308,33 +325,52 @@ export abstract class StDateRangeFieldBase {
     }
   }
 
-  private syncEditInput(masked: string): void {
+  private handleMaskKeydown(event: KeyboardEvent): void {
     const element = this.input()?.nativeElement;
     if (element) {
-      const withTime = this.withTime();
-      const expanded = expandDateRangeEditMask(masked, withTime);
-      element.value = expanded;
-      focusDateFieldEditCaret(element, expanded, { masked, withTime });
-      this.typed.set(masked);
+      const template = dateRangeMaskTemplate(this.withTime());
+      const current = this.editSlotDraft();
+      const start = element.selectionStart ?? current.length;
+      const end = element.selectionEnd ?? start;
+      if (event.key === 'Backspace') {
+        event.preventDefault();
+        this.applyMaskResult(backspaceDateMask(current, template, start, end));
+      } else if (event.key === 'Delete') {
+        event.preventDefault();
+        this.applyMaskResult(deleteDateMask(current, template, start, end));
+      } else if (/^\d$/.test(event.key)) {
+        event.preventDefault();
+        this.applyMaskResult(insertDateMaskDigits(current, template, start, end, event.key));
+      } else if (event.key.length === 1) {
+        event.preventDefault();
+      }
+    }
+  }
+
+  private applyMaskResult(result: DateMaskEditResult): void {
+    const element = this.input()?.nativeElement;
+    if (element) {
+      element.value = result.value;
+      element.setSelectionRange(result.caret, result.caret);
+      this.typed.set(result.value);
     }
   }
 
   private focusEditCaret(element: HTMLInputElement): void {
-    const withTime = this.withTime();
-    const masked = this.typed() ?? formatDateRangeEditText(this.value(), withTime);
-    const expanded = expandDateRangeEditMask(masked, withTime);
+    const expanded = this.editSlotDraft();
     element.value = expanded;
-    focusDateFieldEditCaret(element, expanded, { masked, withTime });
+    focusDateFieldEditCaret(element, expanded);
   }
 
-  private editMaskedDraft(): string {
+  private editSlotDraft(): string {
     const typed = this.typed();
-    return typed === null ? formatDateRangeEditText(this.value(), this.withTime()) : typed;
+    return typed === null
+      ? expandDateRangeEditMask(formatDateRangeEditText(this.value(), this.withTime()), this.withTime())
+      : typed;
   }
 
   private editTextForParse(): string {
-    const typed = this.typed();
-    return typed === null ? formatDateRangeEditText(this.value(), this.withTime()) : typed;
+    return this.editSlotDraft();
   }
 
   private initPopoverFromModel(): void {

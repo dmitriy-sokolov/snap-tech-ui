@@ -1,12 +1,18 @@
 import {
+  applyDateMaskInput,
+  backspaceDateMask,
   backspaceDateRangeText,
   backspaceDateText,
   DATE_RANGE_SEPARATOR,
   dateFieldEditCaretIndex,
+  dateMaskTemplate,
   dateRangeFieldEditCaretIndex,
+  dateRangeMaskTemplate,
+  deleteDateMask,
   expandDateEditMask,
   expandDateRangeEditMask,
   formatDateText,
+  insertDateMaskDigits,
   isDayInsideRangeHighlight,
   isSameDay,
   maskDateRangeText,
@@ -135,10 +141,20 @@ describe('date range text', () => {
 
   it('parses optional sides and normalizes order', () => {
     expect(parseDateRangeText('', false)).toEqual({ from: null, to: null });
+    expect(parseDateRangeText('__.__.____ — __.__.____', false)).toEqual({ from: null, to: null });
     expect(parseDateRangeText('01.03.2025', false)).toEqual({
       from: new Date(2025, 2, 1),
       to: null,
     });
+    expect(parseDateRangeText('01.03.2025 — __.__.____', false)).toEqual({
+      from: new Date(2025, 2, 1),
+      to: null,
+    });
+    expect(parseDateRangeText('__.__.____ — 28.11.2026', false)).toEqual({
+      from: null,
+      to: new Date(2026, 10, 28),
+    });
+    expect(parseDateRangeText('01.03.2025 — 07.__.____', false)).toBeNull();
     expect(parseDateRangeText('01.03.2025 — 07.03.2025', false)).toEqual({
       from: new Date(2025, 2, 1),
       to: new Date(2025, 2, 7),
@@ -146,6 +162,81 @@ describe('date range text', () => {
     expect(parseDateRangeText('07.03.2025 — 01.03.2025', false)).toEqual({
       from: new Date(2025, 2, 1),
       to: new Date(2025, 2, 7),
+    });
+  });
+});
+
+describe('slot mask editing', () => {
+  const dateTimeTemplate = dateMaskTemplate(true);
+  const rangeTemplate = dateRangeMaskTemplate(false);
+
+  it('replaces a selected day without shifting month, year, or time', () => {
+    const step1 = insertDateMaskDigits('14.12.2026 10:00', dateTimeTemplate, 0, 2, '1');
+    expect(step1).toEqual({ value: '1_.12.2026 10:00', caret: 1 });
+
+    const step2 = insertDateMaskDigits(step1.value, dateTimeTemplate, step1.caret, step1.caret, '2');
+    expect(step2).toEqual({ value: '12.12.2026 10:00', caret: 3 });
+  });
+
+  it('clears only the selected date part when retyping the date while keeping time', () => {
+    const step1 = insertDateMaskDigits('14.12.2026 10:00', dateTimeTemplate, 0, 10, '0');
+    expect(step1).toEqual({ value: '0_.__.____ 10:00', caret: 1 });
+
+    const done = insertDateMaskDigits(step1.value, dateTimeTemplate, step1.caret, step1.caret, '5012027');
+    expect(done).toEqual({ value: '05.01.2027 10:00', caret: 11 });
+  });
+
+  it('overwrites digits in place without selection and skips separators', () => {
+    const step1 = insertDateMaskDigits('14.12.2026 10:00', dateTimeTemplate, 2, 2, '0');
+    expect(step1).toEqual({ value: '14.02.2026 10:00', caret: 4 });
+
+    const atEnd = insertDateMaskDigits('14.12.2026 10:00', dateTimeTemplate, 16, 16, '9');
+    expect(atEnd).toEqual({ value: '14.12.2026 10:00', caret: 16 });
+  });
+
+  it('clears selected or preceding slots on backspace without shifting remaining digits', () => {
+    expect(backspaceDateMask('14.12.2026 10:00', dateTimeTemplate, 0, 2)).toEqual({
+      value: '__.12.2026 10:00',
+      caret: 0,
+    });
+    expect(backspaceDateMask('14.12.2026 10:00', dateTimeTemplate, 3, 3)).toEqual({
+      value: '1_.12.2026 10:00',
+      caret: 1,
+    });
+    expect(backspaceDateMask('14.12.2026 10:00', dateTimeTemplate, 0, 0)).toEqual({
+      value: '14.12.2026 10:00',
+      caret: 0,
+    });
+  });
+
+  it('clears selected or current slot on delete without shifting remaining digits', () => {
+    expect(deleteDateMask('14.12.2026 10:00', dateTimeTemplate, 0, 2)).toEqual({
+      value: '__.12.2026 10:00',
+      caret: 0,
+    });
+    expect(deleteDateMask('14.12.2026 10:00', dateTimeTemplate, 2, 2)).toEqual({
+      value: '14._2.2026 10:00',
+      caret: 3,
+    });
+  });
+
+  it('reconciles paste and cut input events against the previous slot mask', () => {
+    expect(applyDateMaskInput('14.12.2026 10:00', '12.12.2026 10:00', dateTimeTemplate, 2)).toEqual({
+      value: '12.12.2026 10:00',
+      caret: 3,
+    });
+    expect(applyDateMaskInput('14.12.2026 10:00', '.12.2026 10:00', dateTimeTemplate, 0)).toEqual({
+      value: '__.12.2026 10:00',
+      caret: 0,
+    });
+    expect(
+      applyDateMaskInput('__.__.____ — __.__.____', ' — 28.11.2026', rangeTemplate, 13, {
+        isRange: true,
+        withTime: false,
+      })
+    ).toEqual({
+      value: '__.__.____ — 28.11.2026',
+      caret: 0,
     });
   });
 });

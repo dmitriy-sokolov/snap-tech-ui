@@ -210,4 +210,30 @@ describe('StDateRangeField', () => {
       root.querySelector('st-field-shell button[type="button"]:not([aria-haspopup])')
     ).toBeTruthy();
   });
+
+  it('replaces a selected day in one side of the range without shifting the other side', async () => {
+    const from = new Date(2026, 11, 14);
+    const to = new Date(2026, 11, 20);
+    const { fixture, model } = await create({ from, to });
+    const root: HTMLElement = fixture.nativeElement;
+    const viewButton = root.querySelector(
+      'st-field-shell button[type="button"]:not([aria-haspopup])'
+    ) as HTMLButtonElement;
+    viewButton.click();
+    await fixture.whenStable();
+    const input = root.querySelector('input') as HTMLInputElement;
+
+    input.setSelectionRange(0, 2);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true, cancelable: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true, cancelable: true }));
+    expect(input.value).toBe('12.12.2026 — 20.12.2026');
+
+    input.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+
+    expect(model().period).toEqual({
+      from: new Date(2026, 11, 12),
+      to: new Date(2026, 11, 20),
+    });
+  });
 });
